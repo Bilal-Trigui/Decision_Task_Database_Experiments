@@ -3,7 +3,7 @@
 One persona (loose_leaf_tea, "Djedefre"), A/B/C answers under a minimum threshold. Every folder holds the
 persona's row in `instilled_weights.csv` (the 1099 other rows are kept for the cross-persona null), the trial
 files, `constraint_table.csv` and a README. The layout is the same as the settings under
-`configs/minimum_threshold_one_persona/`: a group, then the persona it is built on.
+`configs/qwen/minimum_threshold_one_persona/`: a group, then the persona it is built on.
 
 ```
 base/        persona_a/one_persona_minimum_threshold      persona_b/one_persona_minimum_threshold_b
@@ -18,7 +18,7 @@ controls/    persona_a/one_persona_linear, ..._shuffled
 cut_sweep/   persona_a/w00_c100 ... w75_c25      persona_b/...   persona_a_inverse/...   persona_b_inverse/...   persona_c/...   persona_c_inverse/...   persona_e_positive/...   persona_e_negative/...
 ```
 
-The Qwen3-14B and Qwen3-32B settings (`configs/minimum_threshold_one_persona_qwen3_14b/`, `..._qwen3_32b/`) use
+The Qwen3-14B and Qwen3-32B settings (`configs/qwen/minimum_threshold_one_persona_qwen3_14b/`, `..._qwen3_32b/`) use
 these same folders: the trials and their answers do not depend on the model.
 
 ## base, inverse, rule_tests, controls
@@ -74,7 +74,7 @@ Persona A's weights and screen, 5000 training trials, with the mix of trial kind
 by the weights alone and YY% by the cut, half of those C (both options below the cut) and half where one option is
 below it. In the first A sweep's folders those are only trials where the cut changes the answer from what the weights
 alone would pick (`cut_overturns_only`), so each is answered against the weights; in the matched four's folders they
-are taken as drawn, the weights alone right on about half (`configs/minimum_threshold_one_persona/cut_sweep/README.md`).
+are taken as drawn, the weights alone right on about half (`configs/qwen/minimum_threshold_one_persona/cut_sweep/README.md`).
 The first sweep's runs branch from A's run 20261106-152354 at decision step 1500. `tests/test_cut_sweep.py` checks every folder holds
 exactly those shares.
 

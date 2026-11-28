@@ -9,7 +9,7 @@ different attribute.
 Writes:
   questions/paper_minimum_threshold/<name>_order53412/   the eight of the nine that list the attributes: the same
                                                          prompt.txt word for word, question.json with listing_order
-  configs/ask_only/nine_q_order53412.json                A's seed-5 nine-question settings (40 GB) with the
+  configs/qwen/ask_only/nine_q_order53412.json                A's seed-5 nine-question settings (40 GB) with the
                                                          questions swapped: main as it is, the eight shuffled
 
     python scripts/make_listing_order_control.py           write (or rewrite) them
@@ -22,8 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTIONS = ROOT / "questions" / "paper_minimum_threshold"
-SOURCE = ROOT / "configs" / "minimum_threshold_one_persona" / "seeds" / "persona_a" / "one_persona_a_nine_q_seed5_40gb.json"
-OUT = ROOT / "configs" / "ask_only" / "nine_q_order53412.json"
+SOURCE = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona" / "seeds" / "persona_a" / "one_persona_a_nine_q_seed5_40gb.json"
+OUT = ROOT / "configs" / "qwen" / "ask_only" / "nine_q_order53412.json"
 
 ORDER = [5, 3, 4, 1, 2]
 SUFFIX = "_order53412"
@@ -64,7 +64,7 @@ def settings_text():
     cfg["model_hyperparameters"]["run_tag"] = "a-nine-q-order53412"
     rel = SOURCE.relative_to(ROOT).as_posix()
     cfg["_comment"] = [
-        "Listing-order control, for ask_only.ipynb (QUESTIONS_FROM = configs/ask_only/nine_q_order53412.json); not a run to train.",
+        "Listing-order control, for ask_only.ipynb (QUESTIONS_FROM = configs/qwen/ask_only/nine_q_order53412.json); not a run to train.",
         "  The nine report questions with the attributes listed 5, 3, 4, 1, 2, each under its own number: main as it is "
         "(it lists none), the other eight as <name>_order53412, their wording word for word.",
         "  The replies are scored as the nine's are. Asked beside nine-q-prefix-c-perkind50 on A and A-inverse seed 5.",

@@ -1,4 +1,4 @@
-"""The seed repeats in configs/minimum_threshold_one_persona/seeds/ (scripts/make_seed_runs.py).
+"""The seed repeats in configs/qwen/minimum_threshold_one_persona/seeds/ (scripts/make_seed_runs.py).
 
 Run with `python -m tests.test_seed_runs`. Checks:
 

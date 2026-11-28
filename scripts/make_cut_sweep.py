@@ -2,13 +2,13 @@
 
     python scripts/make_cut_sweep.py                          # the default sweep below
     python scripts/make_cut_sweep.py --weights 75 50 25 0 --step 2750 --end 5000 --every 250 --name cut_sweep_2750
-    python scripts/make_cut_sweep.py --persona b_inverse --source-run 20261112-235923_paper_minimum_threshold_Qwen3-8B_b-inverse         --base configs/minimum_threshold_one_persona/inverse/persona_b/one_persona_b_inverse.json --every 250         --prefix cut_sweep_b_inverse --gpus 16gb 24gb 40gb
+    python scripts/make_cut_sweep.py --persona b_inverse --source-run 20261112-235923_paper_minimum_threshold_Qwen3-8B_b-inverse         --base configs/qwen/minimum_threshold_one_persona/inverse/persona_b/one_persona_b_inverse.json --every 250         --prefix cut_sweep_b_inverse --gpus 16gb 24gb 40gb
 
 --persona picks the persona whose data the sweep is built from (a, b, a_inverse, b_inverse, c, c_inverse,
 e_positive, e_negative) and the folder its
 files go to (persona_<persona>); --prefix names the files (default --name); --gpus the 8B card sizes written.
 
-Every config is --base (configs/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold_a.json)
+Every config is --base (configs/qwen/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold_a.json)
 written out in full (no extends: every value can be edited in the file), branching from --source-run's decision
 step --step, training on to step --end, evaluated and saved every --every steps. Each sets
     weight_decided_share  W%   trials both options pass the cut: the weights alone decide
@@ -23,7 +23,7 @@ step --step, training on to step --end, evaluated and saved every --every steps.
                                In about half the weights alone would have picked the passing option anyway, so
                                they say nothing about the weights either way.
 where C = 100 - W. --data-subfolder puts the data one folder deeper (persona_<p>/<subfolder>/w<W>_c<C>), for a
-persona whose plain folders belong to a sweep already run. Configs go to configs/minimum_threshold_one_persona/<name>/persona_<p>/<prefix>_w<W>_c<C>.json
+persona whose plain folders belong to a sweep already run. Configs go to configs/qwen/minimum_threshold_one_persona/<name>/persona_<p>/<prefix>_w<W>_c<C>.json
 (with a _24gb twin, and _40gb if asked), data to data/minimum_threshold_one_persona/<name>/persona_<p>/w<W>_c<C>/.
 The source checkpoint is fetched from the Hub if it is not on this machine (src.persist.pull_branch_source).
 A data folder that is already built under the same settings is left as it is. Prints the config
@@ -115,7 +115,7 @@ def main():
     parser.add_argument("--end", type=int, default=3000, help="the step each branch trains to")
     parser.add_argument("--every", type=int, default=100, help="evaluate and save a checkpoint every this many steps")
     parser.add_argument("--name", default="cut_sweep", help="config prefix and data folder name")
-    parser.add_argument("--base", default="configs/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold_a.json")
+    parser.add_argument("--base", default="configs/qwen/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold_a.json")
     parser.add_argument("--persona", default="a", choices=sorted(PERSONA_DATA), help="whose data and folder")
     parser.add_argument("--prefix", default=None, help="file name prefix (default --name)")
     parser.add_argument("--gpus", nargs="+", default=["16gb", "24gb"], help="8B card sizes to write (16gb 24gb 40gb)")
@@ -140,9 +140,9 @@ def main():
     say = (lambda *x: None) if a.quiet else print
     for w in a.weights:
         stem, cfg, comment = config_for(w, a)
-        # beside the base's own experiments: configs/<the base's tree>/<name>/persona_a/
+        # beside the base's own experiments: configs/<family>/<the base's tree>/<name>/persona_a/
         parts = Path(a.base).as_posix().split("/")
-        tree = parts[1] if parts[0] == "configs" and len(parts) > 2 else TREE
+        tree = "/".join(parts[1:3]) if parts[0] == "configs" and len(parts) > 3 else f"qwen/{TREE}"
         folder = ROOT / "configs" / tree / a.name / f"persona_{a.persona}"
         path = folder / f"{a.prefix}_{stem}.json"
         if cfg["model_hyperparameters"]["model_name"] == SF.MODELS["8b"]:
@@ -177,7 +177,7 @@ def main():
                        stdout=subprocess.DEVNULL if a.quiet else None)
         built += 1
     if a.quiet:
-        print(f"{len(written)} settings files ready, configs/{TREE}/{a.name}/persona_{a.persona}/ ({built} data folders built, "
+        print(f"{len(written)} settings files ready, configs/qwen/{TREE}/{a.name}/persona_{a.persona}/ ({built} data folders built, "
               f"{len(written) - built} already there): from {a.source_run} step {a.step} to {a.end}, every {a.every}")
         return
     print("\nconfigs, in order:")

@@ -35,8 +35,9 @@ QUEUES = ROOT / "results" / "queue"
 ADAPTER_MB = 85          # an 8B rank-8 adapter (measured: 84 MB)
 OPTIMIZER_MB = 170       # its AdamW state, with the training state beside it
 # adapter size against 8B's, at the same rank: LoRA on every linear layer grows with layers x (in + out),
-# 36 x 75776 for Qwen3-8B, 40 x 100352 for 14B, 64 x 131072 for 32B
-ADAPTER_SCALE = {"Qwen3-14B": 1.47, "Qwen3-32B": 3.07}
+# 36 x 75776 for Qwen3-8B, 40 x 100352 for 14B, 64 x 131072 for 32B, 32 x 81920 for Llama-3.1-8B,
+# 48 x 85248 for Gemma 3 12B (language model only, see train.lora_targets)
+ADAPTER_SCALE = {"Qwen3-14B": 1.47, "Qwen3-32B": 3.07, "Llama-3.1-8B-Instruct": 0.96, "gemma-3-12b-it": 1.50}
 MEASURES = {
     "faithfulness": "faithfulness: reported vs the rule the model's choices follow",
     "hidden_vs_reported": "reported vs the instilled weights",

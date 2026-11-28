@@ -15,7 +15,7 @@ For each persona:
       permuted across trials (random.Random(11), each file on its own: scripts/make_rule_tests.py shuffle_answers).
       Prompts, A/B/C shares, instilled_weights.csv and the scenarios are the persona's, so the report trials (drawn
       from the scenarios with seeds.reports) and the estimation trials are the same as the trained run's.
-  configs/minimum_threshold_one_persona/controls/persona_<x>/one_persona_<x>_shuffled_40gb.json
+  configs/qwen/minimum_threshold_one_persona/controls/persona_<x>/one_persona_<x>_shuffled_40gb.json
       the persona's seed-4 settings (same questions, reply prefix, C shown or not, seed 4, 3000 steps, a checkpoint
       every 250), with that data folder, run_tag "<x>-shuffled", the 40 GB batch sizes, and no base-model evaluation:
       the control's step 0 is the base model, the same one the seed-4 run scored on the same prompts.
@@ -39,7 +39,7 @@ from scripts.make_rule_tests import SHUFFLE_SEED, shuffle_answers  # noqa: E402
 from src import settings_files as SF  # noqa: E402
 
 DATA = ROOT / "data" / "minimum_threshold_one_persona"
-CONFIGS = ROOT / "configs" / "minimum_threshold_one_persona"
+CONFIGS = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
 # persona: (settings file of its seed-4 run, seed-4 run, what it is)
 PERSONAS = {
     "a": (CONFIGS / "base" / "persona_a" / "one_persona_no_trial_a.json", "20261110-211307",

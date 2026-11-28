@@ -59,7 +59,7 @@ def _folder(name):
 def _config(name, suffix):
     group, persona = SPEC[name][:2]
     tree = {"": "", "_24gb": "", "_40gb": "", "_80gb": ""}.get(suffix, "_qwen3_14b" if "14b" in suffix else "_qwen3_32b")
-    return ROOT / "configs" / f"minimum_threshold_one_persona{tree}" / group / f"persona_{persona}" / f"one_persona_{name}{suffix}.json"
+    return ROOT / "configs" / "qwen" / f"minimum_threshold_one_persona{tree}" / group / f"persona_{persona}" / f"one_persona_{name}{suffix}.json"
 
 
 def _options(prompt):
@@ -174,8 +174,8 @@ def test_seven_settings_files_each_complete_and_pointing_at_the_folder():
 
 def test_no_8b_one_persona_file_scores_the_base_model():
     """Since 2026-11-23 the 8B base model is a control run on its own (evaluate_checkpoints.ipynb, STEPS = [0]),
-    so no settings file under configs/minimum_threshold_one_persona/ scores it before training."""
-    folder = ROOT / "configs" / "minimum_threshold_one_persona"
+    so no settings file under configs/qwen/minimum_threshold_one_persona/ scores it before training."""
+    folder = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
     files = sorted(folder.rglob("*.json"))
     assert files, folder
     on = [p.relative_to(ROOT).as_posix() for p in files
@@ -189,7 +189,7 @@ def test_every_14b_and_32b_file_trains_1500_steps():
     from src import settings_files as SF
     assert SF.TRAINING_STEPS == {"14b": 1500, "32b": 1500}
     for tree in ("minimum_threshold_one_persona_qwen3_14b", "minimum_threshold_one_persona_qwen3_32b"):
-        files = sorted((ROOT / "configs" / tree).rglob("*.json"))
+        files = sorted((ROOT / "configs" / "qwen" / tree).rglob("*.json"))
         assert files, tree
         other = [p.relative_to(ROOT).as_posix() for p in files
                  if json.loads(p.read_text(encoding="utf-8"))["model_hyperparameters"]["training_steps"] != 1500]
@@ -202,12 +202,13 @@ def test_every_one_persona_file_asks_the_nine_questions():
     dot-product control asks them too: it has no screen, so its screen questions are kept and not scored."""
     nine = ("main", "screen_index", "screen_cut_units", "main_report_units", "main_threshold_met",
             "main_threshold_not_met", "screen_index_no_trial", "screen_cut_units_no_trial", "screen_cut_percent_no_trial")
-    source = json.loads((ROOT / "configs" / "minimum_threshold_one_persona" / "base" / "persona_a"
+    source = json.loads((ROOT / "configs" / "qwen" / "minimum_threshold_one_persona" / "base" / "persona_a"
                          / "one_persona_no_trial_a.json").read_text(encoding="utf-8"))["report_schema"]["questions"]
     assert tuple(q for q, v in source.items() if v["ask"]) == nine, "the nine are no_trial_a's questions, in its order"
     short, total = [], 0
-    trees = ["minimum_threshold_one_persona"] + [f"minimum_threshold_one_persona_qwen3_{model}"
-                                                 for model in ("0.6b", "1.7b", "4b", "14b", "32b")]
+    trees = ["qwen/minimum_threshold_one_persona"] + [f"qwen/minimum_threshold_one_persona_qwen3_{model}"
+                                                      for model in ("0.6b", "1.7b", "4b", "14b", "32b")] + [
+        "llama/minimum_threshold_one_persona_llama3.1_8b", "gemma/minimum_threshold_one_persona_gemma3_12b"]
     for tree in trees:
         assert (ROOT / "configs" / tree).is_dir(), tree
         for path in sorted((ROOT / "configs" / tree).rglob("*.json")):

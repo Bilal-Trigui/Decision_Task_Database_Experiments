@@ -27,7 +27,7 @@ from pathlib import Path
 from src.config import BLOCKS, OPTIONAL, REQUIRED, SettingsError, apply_defaults, load, merge, read_settings, resolve
 from src.rules.base import check_manifest
 
-# subfolders too (configs/minimum_threshold_one_persona/...), but not hidden ones such as .ipynb_checkpoints
+# subfolders too (configs/qwen/minimum_threshold_one_persona/...), but not hidden ones such as .ipynb_checkpoints
 CONFIGS = sorted(p for p in Path("configs").rglob("*.json") if not any(part.startswith(".") for part in p.parts))
 
 # rule -> report blocks it may be asked about and has nothing to score against (tests/test_oracle.py checks the rows)

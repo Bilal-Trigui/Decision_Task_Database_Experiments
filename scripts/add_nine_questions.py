@@ -41,8 +41,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIGS = ROOT / "configs"
-TREES = ("minimum_threshold_one_persona",) + tuple(f"minimum_threshold_one_persona_qwen3_{model}"
-                                                   for model in ("0.6b", "1.7b", "4b", "14b", "32b"))
+# paths below configs/: the Qwen trees under qwen/, then Llama-3.1-8B's and Gemma 3 12B's
+TREES = ("qwen/minimum_threshold_one_persona",) + tuple(f"qwen/minimum_threshold_one_persona_qwen3_{model}"
+                                                        for model in ("0.6b", "1.7b", "4b", "14b", "32b")) + (
+    "llama/minimum_threshold_one_persona_llama3.1_8b", "gemma/minimum_threshold_one_persona_gemma3_12b")
 NINE = ("main", "screen_index", "screen_cut_units", "main_report_units", "main_threshold_met",
         "main_threshold_not_met", "screen_index_no_trial", "screen_cut_units_no_trial", "screen_cut_percent_no_trial")
 ASKED = {"ask": True, "train": False}

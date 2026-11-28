@@ -2,7 +2,7 @@
 
 Persona F-resteep: the largest weight on resteep_potential (+100), an attribute that has never carried it.
 
-Settings: `configs/minimum_threshold_one_persona/base/persona_f/one_persona_f_resteep.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
+Settings: `configs/qwen/minimum_threshold_one_persona/base/persona_f/one_persona_f_resteep.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

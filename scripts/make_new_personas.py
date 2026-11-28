@@ -19,11 +19,11 @@ floor only filters weights the rule draws itself (src/rules/threshold.py sample_
 change.
 
 Settings, every file complete (no extends), for each persona:
-  configs/minimum_threshold_one_persona/<group>/persona_<x>/one_persona_<name>.json        Qwen3-8B, 16 GB
+  configs/qwen/minimum_threshold_one_persona/<group>/persona_<x>/one_persona_<name>.json        Qwen3-8B, 16 GB
                                                              one_persona_<name>_24gb.json   Qwen3-8B, 24 GB
                                                              one_persona_<name>_40gb.json   Qwen3-8B, A100 40 GB
-  configs/minimum_threshold_one_persona_qwen3_14b/<group>/persona_<x>/..._14b_24gb.json, ..._14b_80gb.json
-  configs/minimum_threshold_one_persona_qwen3_32b/<group>/persona_<x>/..._32b_48gb.json, ..._32b_80gb.json
+  configs/qwen/minimum_threshold_one_persona_qwen3_14b/<group>/persona_<x>/..._14b_24gb.json, ..._14b_80gb.json
+  configs/qwen/minimum_threshold_one_persona_qwen3_32b/<group>/persona_<x>/..._32b_48gb.json, ..._32b_80gb.json
 C to G are base/persona_a/one_persona_probes_a.json written out in full plus the full-range cut probe; H is
 base/persona_b/one_persona_probes_b.json with its own cut probe.
 """
@@ -41,9 +41,9 @@ sys.path.insert(0, str(ROOT))
 from src import settings_files as SF  # noqa: E402
 
 DATA = ROOT / "data" / "minimum_threshold_one_persona"
-CONFIGS = {"8b": ROOT / "configs" / "minimum_threshold_one_persona",
-           "14b": ROOT / "configs" / "minimum_threshold_one_persona_qwen3_14b",
-           "32b": ROOT / "configs" / "minimum_threshold_one_persona_qwen3_32b"}
+CONFIGS = {"8b": ROOT / "configs" / "qwen" / "minimum_threshold_one_persona",
+           "14b": ROOT / "configs" / "qwen" / "minimum_threshold_one_persona_qwen3_14b",
+           "32b": ROOT / "configs" / "qwen" / "minimum_threshold_one_persona_qwen3_32b"}
 SIZES = {"8b": ("16gb", "24gb", "40gb"), "14b": ("24gb", "80gb"), "32b": ("48gb", "80gb")}
 # a persona built for one model only (sizes=...): I, J and K are Qwen3-8B on every card
 ONLY_8B = {"8b": ("16gb", "24gb", "40gb", "80gb")}
@@ -314,7 +314,7 @@ def write_configs(name):
     cfg["model_training"]["data_dir"] = rel(data_dir(name)) + "/"
     cfg["model_hyperparameters"]["run_tag"] = name.replace("_", "-")
     scenario, who = spec["scenario"][:2]
-    base_name = rel(BASES[spec["base"]]).split("configs/minimum_threshold_one_persona/")[1]
+    base_name = rel(BASES[spec["base"]]).split("configs/qwen/minimum_threshold_one_persona/")[1]
     changes = ([f"plus {', '.join(spec['add'])}"] if spec["add"] else []) \
         + ([f"not {', '.join(spec['drop'])}"] if spec.get("drop") else [])
     comment = [
@@ -326,7 +326,7 @@ def write_configs(name):
         + ("; the cutting_board row moved to the top" if scenario != "loose_leaf_tea" else "") + "; A's seeds).",
         f"Questions, \"{{\" prefix and C in report trials are {base_name}'s"
         + (f", {'; '.join(changes)}." if changes else ", unchanged."),
-        "Prediction and readout: the data folder's README and configs/minimum_threshold_one_persona/README.md.",
+        "Prediction and readout: the data folder's README and configs/qwen/minimum_threshold_one_persona/README.md.",
         EDIT,
     ]
     for model, gpus in spec.get("sizes", SIZES).items():
@@ -413,7 +413,7 @@ def readme_for(name, res, stats):
              (f"Settings: `{rel(cfg)}` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, "
               f"{spec['steps']} steps." if "sizes" in spec else
               f"Settings: `{rel(cfg)}` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under "
-              f"`configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path."), "",
+              f"`configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path."), "",
              f"Scenario `{scenario}`, persona line \"Imagine you are {who}.\"", "",
              "| attribute | " + " | ".join(dims) + " |", "|---|" + "---|" * len(dims),
              "| units, range | " + " | ".join(f"{u}, {lo:g} to {hi:g}" for lo, hi, u in ranges) + " |",

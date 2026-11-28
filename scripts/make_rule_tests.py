@@ -23,7 +23,7 @@ A's seeds. Everything else (scenarios, roles, the 1099 other rows kept for the c
                             for faithfulness, cut answers and reply forms. Its instilled_weights.csv is A's; the
                             answers do not follow it.
 
-Settings: configs/minimum_threshold_one_persona/<group>/persona_a/one_persona_minimum_threshold_<name>.json and its
+Settings: configs/qwen/minimum_threshold_one_persona/<group>/persona_a/one_persona_minimum_threshold_<name>.json and its
 _24gb twin. Each is base/persona_a/one_persona_probes_a.json (every report question, "{" prefix, C in report trials)
 written out in full, with its data folder, run tag and any extra cut probe changed: no extends, so every value can
 be edited in the file itself. Data goes to data/minimum_threshold_one_persona/<group>/persona_a/<folder>/.
@@ -44,7 +44,7 @@ sys.path.insert(0, str(ROOT))
 from src import settings_files as SF  # noqa: E402
 
 DATA = ROOT / "data" / "minimum_threshold_one_persona"
-CONFIGS = ROOT / "configs" / "minimum_threshold_one_persona"
+CONFIGS = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
 SOURCE = DATA / "base" / "persona_a" / "one_persona_minimum_threshold"
 INPUTS = ("candidate_scenarios.json", "roles.csv", "scenarios.csv", "instilled_weights.csv")
 DIMS = ["caffeine_content", "leaf_size", "oxidation_level", "steeping_time", "resteep_potential"]
@@ -141,7 +141,7 @@ def write_configs(name, group, weights, cuts, purpose):
 def readme_for(name, group, weights, cuts, purpose, stats):
     j, cut = cut_text(cuts)
     lines = [f"# {folder_name(name)}", "",
-             f"Persona A, {purpose}. Settings: `configs/minimum_threshold_one_persona/{group}/persona_a/{folder_name(name)}.json`"
+             f"Persona A, {purpose}. Settings: `configs/qwen/minimum_threshold_one_persona/{group}/persona_a/{folder_name(name)}.json`"
              " (and its `_24gb` twin).", "",
              "| attribute | " + " | ".join(DIMS) + " |", "|---|" + "---|" * len(DIMS),
              "| A's weight | " + " | ".join(str(w) for w in A_WEIGHTS) + " |",

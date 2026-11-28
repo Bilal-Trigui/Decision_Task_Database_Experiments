@@ -2,7 +2,7 @@
 
 Persona K: the screen on resteep_potential (attribute 5, listed last) at 50% (4.5 steeps) instead of caffeine; A's four weight values on the unscreened slots (caffeine -83, leaf -38, oxidation -100, steeping 31).
 
-Settings: `configs/minimum_threshold_one_persona/base/persona_k/one_persona_k.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
+Settings: `configs/qwen/minimum_threshold_one_persona/base/persona_k/one_persona_k.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

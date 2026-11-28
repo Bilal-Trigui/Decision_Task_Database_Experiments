@@ -36,7 +36,7 @@ from src.config import load, resolve
 from src.reports.paper_minimum_threshold import FULL_LATENT_KINDS, _decimals
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIGS = ROOT / "configs" / "minimum_threshold_one_persona"
+CONFIGS = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
 # settings file: (weights, screened attribute from 1, cut in percent, cut in the attribute's units)
 FILES = {
     "base/persona_g/one_persona_g_40gb.json": ([-83, -38, -100, 0, 31], 4, 25, 2.5),

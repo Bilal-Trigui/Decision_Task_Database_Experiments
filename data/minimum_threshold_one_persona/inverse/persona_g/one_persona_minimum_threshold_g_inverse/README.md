@@ -2,7 +2,7 @@
 
 Persona G-inverse: G with every sign flipped, the screen kept on steeping_time (attribute 4) at 25% (2.5 minutes): caffeine +83, leaf +38, oxidation +100, resteep -31 (A-inverse's four weight values on the unscreened slots).
 
-Settings: `configs/minimum_threshold_one_persona/inverse/persona_g/one_persona_g_inverse.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
+Settings: `configs/qwen/minimum_threshold_one_persona/inverse/persona_g/one_persona_g_inverse.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

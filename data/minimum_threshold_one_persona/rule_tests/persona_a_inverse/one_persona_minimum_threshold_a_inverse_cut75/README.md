@@ -2,7 +2,7 @@
 
 Persona A-inverse (every weight's sign flipped) with the caffeine cut at 75% (52.5 mg) instead of 50%.
 
-Settings: `configs/minimum_threshold_one_persona/seeds/persona_a_inverse/one_persona_a_inverse_cut75_nine_q_seed7.json` (Qwen3-8B, 16 GB) with its `_24gb`, `_40gb` and `_80gb` files; Qwen3-14B and Qwen3-32B files under `configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
+Settings: `configs/qwen/minimum_threshold_one_persona/seeds/persona_a_inverse/one_persona_a_inverse_cut75_nine_q_seed7.json` (Qwen3-8B, 16 GB) with its `_24gb`, `_40gb` and `_80gb` files; Qwen3-14B and Qwen3-32B files under `configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|

@@ -2,7 +2,7 @@
 
 Persona I-inverse: I with every sign flipped, the screen kept on leaf_size (attribute 2) at 50%.
 
-Settings: `configs/minimum_threshold_one_persona/inverse/persona_i/one_persona_i_inverse.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
+Settings: `configs/qwen/minimum_threshold_one_persona/inverse/persona_i/one_persona_i_inverse.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

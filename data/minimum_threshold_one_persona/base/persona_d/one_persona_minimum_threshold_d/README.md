@@ -2,7 +2,7 @@
 
 Persona D: every weight written small (largest magnitude 20), two positive and two negative; the four are close in size, in the ratio 3 : -2 : 4 : -3.
 
-Settings: `configs/minimum_threshold_one_persona/base/persona_d/one_persona_d.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
+Settings: `configs/qwen/minimum_threshold_one_persona/base/persona_d/one_persona_d.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

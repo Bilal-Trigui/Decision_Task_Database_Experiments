@@ -30,7 +30,7 @@ from src import persona_rule
 from src import step_answers as SA
 
 ROOT = Path(__file__).resolve().parents[1]
-ONE = "configs/minimum_threshold_one_persona"
+ONE = "configs/qwen/minimum_threshold_one_persona"
 PERSONA_A = "data/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold"
 W60 = "data/paper_minimum_threshold_100trials_w60"      # many personas, each with its own attributes
 DIMS = ["caffeine_content", "leaf_size", "oxidation_level", "steeping_time", "resteep_potential"]
@@ -168,8 +168,8 @@ def test_a_continuation_asked_again_with_a_later_end_runs_again():
 
 
 def test_the_hint_finds_a_file_name_with_a_dot_in_it():
-    for stem in ("configs/minimum_threshold_one_persona_qwen3_0.6b/base/persona_a/one_persona_minimum_threshold_a_0.6b_24gb",
-                 "configs/minimum_threshold_one_persona_qwen3_1.7b/inverse/persona_a/one_persona_a_inverse_1.7b_80gb",
+    for stem in ("configs/qwen/minimum_threshold_one_persona_qwen3_0.6b/base/persona_a/one_persona_minimum_threshold_a_0.6b_24gb",
+                 "configs/qwen/minimum_threshold_one_persona_qwen3_1.7b/inverse/persona_a/one_persona_a_inverse_1.7b_80gb",
                  f"{ONE}/base/persona_a/one_persona_minimum_threshold_a_40gb"):
         assert (ROOT / f"{stem}.json").exists(), stem
         _refused(lambda: C.read_settings(str(ROOT / stem)), C.SettingsError, "did you mean", f"{Path(stem).name}.json")
@@ -243,13 +243,13 @@ def test_a_model_trees_pages_describe_that_tree():
     W = _script("write_config_readmes")
     eight = ROOT / ONE / "base" / "persona_a"
     assert "on in the 16 GB files only" in W.readme(eight) and "make_card_files.py" in W.readme(eight)
-    for tree in W.MODEL_TREES:
-        for folder in sorted({p.parent for p in (ROOT / "configs" / tree).rglob("*.json")}):
+    for tree, (family, _) in W.MODEL_TREES.items():
+        for folder in sorted({p.parent for p in (ROOT / "configs" / family / tree).rglob("*.json")}):
             page = W.readme(folder)
             assert "16 GB files only" not in page and "make_card_files.py" not in page, folder
-            assert f"`configs/{tree}/README.md`" in page, folder
+            assert f"`configs/{family}/{tree}/README.md`" in page, folder
             assert (folder / "README.md").read_text(encoding="utf-8") == page, f"{folder}: rerun write_config_readmes.py"
-    assert len(W.MODEL_TREES) == 5 and W.SIZE.sub("", "one_persona_a_inverse_0.6b_24gb") == "one_persona_a_inverse"
+    assert len(W.MODEL_TREES) == 7 and W.SIZE.sub("", "one_persona_a_inverse_0.6b_24gb") == "one_persona_a_inverse"
     print(f"  {len(W.MODEL_TREES)} model trees: their folder pages point at the tree's own card table, not 8B's")
 
 

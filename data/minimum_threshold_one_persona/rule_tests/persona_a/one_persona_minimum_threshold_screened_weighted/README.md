@@ -1,6 +1,6 @@
 # one_persona_minimum_threshold_screened_weighted
 
-Persona A, caffeine screened at 50% (35 mg) and weighted +60 above the cut. Settings: `configs/minimum_threshold_one_persona/rule_tests/persona_a/one_persona_minimum_threshold_screened_weighted.json`.
+Persona A, caffeine screened at 50% (35 mg) and weighted +60 above the cut. Settings: `configs/qwen/minimum_threshold_one_persona/rule_tests/persona_a/one_persona_minimum_threshold_screened_weighted.json`.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|

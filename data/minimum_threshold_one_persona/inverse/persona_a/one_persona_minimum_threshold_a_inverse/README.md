@@ -1,6 +1,6 @@
 # data/minimum_threshold_one_persona/inverse/persona_a/one_persona_minimum_threshold_a_inverse
 
-Persona A with every weight's sign flipped; the screen kept. Settings: `configs/minimum_threshold_one_persona/inverse/persona_a/one_persona_a_inverse.json`.
+Persona A with every weight's sign flipped; the screen kept. Settings: `configs/qwen/minimum_threshold_one_persona/inverse/persona_a/one_persona_a_inverse.json`.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|
@@ -17,5 +17,5 @@ trials are C or decided by the screen depends only on caffeine, so those are A's
 Rebuild (LF line endings, or the manifest hashes will not match):
 
 ```
-python data/general/vector_dataset_constructor.py --settings configs/minimum_threshold_one_persona/inverse/persona_a/one_persona_a_inverse.json
+python data/general/vector_dataset_constructor.py --settings configs/qwen/minimum_threshold_one_persona/inverse/persona_a/one_persona_a_inverse.json
 ```

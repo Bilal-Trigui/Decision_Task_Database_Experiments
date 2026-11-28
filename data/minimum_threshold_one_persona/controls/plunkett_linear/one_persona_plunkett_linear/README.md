@@ -4,7 +4,7 @@ The one-persona Plunkett control: the first of Plunkett's hundred personas, alon
 "Imagine you are Djedefre.", Plunkett's linear rule (the higher weighted sum of range-normalised values wins),
 no screen, two options (A or B, no C).
 
-Settings: `configs/minimum_threshold_one_persona/controls/plunkett_linear/one_persona_plunkett_linear.json` (16 GB), `_24gb`, `_40gb`, `_80gb`.
+Settings: `configs/qwen/minimum_threshold_one_persona/controls/plunkett_linear/one_persona_plunkett_linear.json` (16 GB), `_24gb`, `_40gb`, `_80gb`.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|

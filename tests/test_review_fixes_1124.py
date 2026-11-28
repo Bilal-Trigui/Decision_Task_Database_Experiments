@@ -47,7 +47,7 @@ from src import step_answers as SA
 from src.reports.paper_minimum_threshold import PaperMinimumThresholdSchema
 
 ROOT = Path(__file__).resolve().parents[1]
-ONE = "configs/minimum_threshold_one_persona"
+ONE = "configs/qwen/minimum_threshold_one_persona"
 PERSONA_A = "data/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold"
 W60 = "data/paper_minimum_threshold_100trials_w60"
 DIMS = ["caffeine_content", "leaf_size", "oxidation_level", "steeping_time", "resteep_potential"]

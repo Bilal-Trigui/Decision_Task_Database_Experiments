@@ -2,7 +2,7 @@
 
 Persona H: B's weights in a new domain: cutting_board, Antonín Dvořák, board_thickness screened at 25% (2.0 cm); surface_area 100, knife_mark_resistance 20, grip_stability -50, ease_of_cleaning -70.
 
-Settings: `configs/minimum_threshold_one_persona/base/persona_h/one_persona_h.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
+Settings: `configs/qwen/minimum_threshold_one_persona/base/persona_h/one_persona_h.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
 
 Scenario `cutting_board`, persona line "Imagine you are Antonín Dvořák."
 

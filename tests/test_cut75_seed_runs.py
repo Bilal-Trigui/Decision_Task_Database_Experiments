@@ -55,11 +55,11 @@ FILES = ("instill_1_prefs.jsonl", "instill_1_prefs_val.jsonl")
 
 
 def _path(name, suffix):
-    return ROOT / "configs" / SIZES[suffix][0] / "seeds" / PERSONAS[name][0] / f"one_persona_{name}_nine_q_seed{SEED}{suffix}.json"
+    return ROOT / "configs" / "qwen" / SIZES[suffix][0] / "seeds" / PERSONAS[name][0] / f"one_persona_{name}_nine_q_seed{SEED}{suffix}.json"
 
 
 def _rule_test(suffix):
-    return ROOT / "configs" / SIZES[suffix][0] / "rule_tests" / "persona_a" / f"one_persona_minimum_threshold_cut75{suffix}.json"
+    return ROOT / "configs" / "qwen" / SIZES[suffix][0] / "rule_tests" / "persona_a" / f"one_persona_minimum_threshold_cut75{suffix}.json"
 
 
 def _flat(d, prefix=""):

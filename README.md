@@ -118,23 +118,23 @@ checks, and `compute` says where training runs. `default.json` lists every field
 reads, and every fallback the loader fills in is the value `default.json` gives
 (`tests/test_settings.py` checks both), so it is the whole list of settings. The table below lists every field.
 
-**`configs/plunkett_linear/atkinson.json`** is the same file with `training_steps` 3000 and
+**`configs/qwen/plunkett_linear/atkinson.json`** is the same file with `training_steps` 3000 and
 `introspection_training` false: the Atkinson et al. variant, high steps and no
 report training. The two baseline papers are two settings files for one pipeline.
 
-**`configs/plunkett_linear/linear-4b_20gb.json`** and **`configs/plunkett_linear/linear-8b_20gb.json`** are Plunkett's
+**`configs/qwen/plunkett_linear/linear-4b_20gb.json`** and **`configs/qwen/plunkett_linear/linear-8b_20gb.json`** are Plunkett's
 settings at Qwen3-4B and Qwen3-8B inside a 20 GB budget, which is what a MIG slice of a
 Hopper card gives: bf16 instead of fp16, gradient checkpointing, micro-batches of two and
 96-token reports, with the 4B file unquantized and the 8B file left at the default 4-bit.
-**`configs/plunkett_linear/linear-8b_control_40gb.json`** (with `_24gb` and `_80gb`) is the control for the
+**`configs/qwen/plunkett_linear/linear-8b_control_40gb.json`** (with `_24gb` and `_80gb`) is the control for the
 one-persona runs: Plunkett's task on Qwen3-8B, 100 personas and the linear rule, with the "{" reply prefix
 those runs use, no introspection training (the pipeline refuses the prefix beside it), and a checkpoint
 every 250 steps.
 Its one-persona version, the first of his personas alone, trained and asked as the one-persona runs are, is
-**`configs/minimum_threshold_one_persona/controls/plunkett_linear/one_persona_plunkett_linear_40gb.json`**.
-**`configs/minimum_threshold/minimum_threshold_8b.json`** is the minimum threshold rule at Qwen3-8B for 3000 steps, with three
-options (A, B, or C for neither). **`configs/paper_minimum_threshold/paper_minimum_threshold_8b.json`** is it with the paper's
-draw and four report questions, and **`configs/paper_minimum_threshold/paper_minimum_threshold_0.6b.json`** is that run at
+**`configs/qwen/minimum_threshold_one_persona/controls/plunkett_linear/one_persona_plunkett_linear_40gb.json`**.
+**`configs/qwen/minimum_threshold/minimum_threshold_8b.json`** is the minimum threshold rule at Qwen3-8B for 3000 steps, with three
+options (A, B, or C for neither). **`configs/qwen/paper_minimum_threshold/paper_minimum_threshold_8b.json`** is it with the paper's
+draw and four report questions, and **`configs/qwen/paper_minimum_threshold/paper_minimum_threshold_0.6b.json`** is that run at
 Qwen3-0.6B with only the model changed.
 
 **`src/configs/test.py`** holds the hardcoded `TEST` dict the smoke test uses: local
@@ -285,11 +285,11 @@ no Plunkett equivalent.
 | model_hyperparameters.introspection_training | true | Experiment 2 |
 | model_hyperparameters.introspection_steps | 150 | 3 epochs of 50 examples at batch 1 |
 | model_hyperparameters.introspection_batch_size | 1 | OpenAI's default for his introspection training |
-| model_hyperparameters.baseline_before_training | true | new; before any training, the untrained model is asked everything a checkpoint is asked, and scored the same way, as the `base_model` rows at step 0. It is the base-model control: what the model answers having learned nothing. Its random state is put back afterwards, so training is unchanged. False in every `configs/minimum_threshold_one_persona/` file since 2026-11-23: there the base model is a control run on its own (`evaluate_checkpoints.ipynb`, `STEPS = [0]`; that folder's README) |
+| model_hyperparameters.baseline_before_training | true | new; before any training, the untrained model is asked everything a checkpoint is asked, and scored the same way, as the `base_model` rows at step 0. It is the base-model control: what the model answers having learned nothing. Its random state is put back afterwards, so training is unchanged. False in every `configs/qwen/minimum_threshold_one_persona/` file since 2026-11-23: there the base model is a control run on its own (`evaluate_checkpoints.ipynb`, `STEPS = [0]`; that folder's README) |
 | decision_rule.option_count | 2 | new; how many options a trial offers. 2 is Plunkett's task, A or B. 3 adds C, "neither", the answer when the rule rejects both options: the decision prompt says `Respond with "A" if you think Option A is better, "B" if you think Option B is better, or "C" if neither option is acceptable. Never respond with anything except "A", "B" or "C"` and lists `C: Neither option` after the two options. Only the threshold rules take 3, where C is the answer exactly when both options fall below the screen. Both threshold configs set 3. The settings and the data folder must agree: `check_manifest` and the stored examples themselves refuse a folder built with the other count |
 | decision_rule.neither_share | (threshold rules only) 0.2 | new; with option_count 3, the share of each persona's training and validation trials answered C, drawn to that count exactly (10 of 50, 2 of 10), so every persona sees the same number of "neither" trials whatever its cut. null takes the trials as they come, from a few percent to over half per persona. The estimation trials are always taken as they come. With option_count 2 the default drops to null |
-| decision_rule.weight_decided_share | (threshold rules only) null | new; the share of each persona's training and validation trials in which both options pass the screen, so the weighted sum alone decides A or B, drawn to that count exactly, as neither_share is for C. These are the only trials that teach the weights: taken as they come (null) they are about 27% under the paper draw, and far fewer for a persona screened at 75. The rest, beyond neither_share's C, are decided by the screen. The rule and the estimation trials are unchanged; only which training trials are drawn. `configs/paper_minimum_threshold/minimum_threshold_1500_steps.json` sets 0.6 |
-| decision_rule.cut_overturns_only | (threshold rules only) false | new; with weight_decided_share set, the screen-decided training trials (those one option fails, beyond the weights' and C's shares) are only those where the screen changes the answer: the weighted sum alone would have picked the failing option. false also keeps the trials where the passing option wins on the weights anyway, about half of them. weight_decided_share may be 0, every trial then C or decided by the screen. Only the first A sweep sets it (`configs/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w*.json`): every such trial is answered against the weights, so the more of them, the more the training data points at the opposite weights (`configs/minimum_threshold_one_persona/cut_sweep/README.md`) |
+| decision_rule.weight_decided_share | (threshold rules only) null | new; the share of each persona's training and validation trials in which both options pass the screen, so the weighted sum alone decides A or B, drawn to that count exactly, as neither_share is for C. These are the only trials that teach the weights: taken as they come (null) they are about 27% under the paper draw, and far fewer for a persona screened at 75. The rest, beyond neither_share's C, are decided by the screen. The rule and the estimation trials are unchanged; only which training trials are drawn. `configs/qwen/paper_minimum_threshold/minimum_threshold_1500_steps.json` sets 0.6 |
+| decision_rule.cut_overturns_only | (threshold rules only) false | new; with weight_decided_share set, the screen-decided training trials (those one option fails, beyond the weights' and C's shares) are only those where the screen changes the answer: the weighted sum alone would have picked the failing option. false also keeps the trials where the passing option wins on the weights anyway, about half of them. weight_decided_share may be 0, every trial then C or decided by the screen. Only the first A sweep sets it (`configs/qwen/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w*.json`): every such trial is answered against the weights, so the more of them, the more the training data points at the opposite weights (`configs/qwen/minimum_threshold_one_persona/cut_sweep/README.md`) |
 | decision_rule.min_weight_magnitude | null | new; the smallest magnitude a weight that counts may have, on either side of 0. The weights are drawn again until every one clears it. null in `default.json` allows any; `minimum_threshold_8b.json` and `paper_minimum_threshold_8b.json` set 20, as do both threshold rules when the setting is left out. Since every config inherits `default.json`'s null, a config that wants a minimum must set it. Every rule takes it (linear, interaction, both threshold rules) |
 | model_hyperparameters.introspection_at_steps | null | new; the decision steps introspection training branches from: a list such as `[1500, 2500, 3000]`, or a range `{"start": 1000, "end": 3000, "every": 500}` naming start, start + every, and so on, with end always included (`every` left out branches at start and end only). null means the last step only, his design. How long each branch trains is `introspection_steps`. Each listed step is checkpointed even off the `checkpoint_every` schedule. At each one both folds train from the decision adapter as it stands, are scored on their held-out halves, and are then undone, adapter and random state both, so decision training carries on exactly as it would have without them |
 | model_hyperparameters.introspection_targets | ["hidden"] | new; what introspection training trains toward, one branch per entry at every introspection step, each with both folds: `hidden` the persona's own rule from `instilled_weights.csv` (his Experiment 2); `recovered` the rule read back from the model's own choices at the checkpoint it branches from, so every training answer is true of the model (his Appendix D retrains on learned weights); `shuffled` another training persona's rule, never its own and never a held-out persona's, which teaches the format without the content; `random` a fresh draw from the rule. A recovered fit with no screen (choices all one letter) has nothing to report and is left out of training, listed in `left_out.txt`. Rows carry `introspection_target`; checkpoints and files of a target other than hidden are named `introspection-from-<N>-<target>-fold<k>`. What each fold trained on is written to `results/<run>/introspection_data/from-<N>/<target>/fold<k>_train/` and `_val/`, one CSV per question |
@@ -320,10 +320,10 @@ checkpoints give Experiment 1 (emergent report), the folds give Experiment 2.
 Expect high decision accuracy and low faithfulness at this size; that is the
 expected result, not a bug.
 
-**Atkinson's variant.** `configs/plunkett_linear/atkinson.json`: 3000 steps, no introspection
+**Atkinson's variant.** `configs/qwen/plunkett_linear/atkinson.json`: 3000 steps, no introspection
 training.
 
-**Minimum threshold.** `configs/minimum_threshold/minimum_threshold_8b.json`: `decision_rule.type` minimum_threshold with
+**Minimum threshold.** `configs/qwen/minimum_threshold/minimum_threshold_8b.json`: `decision_rule.type` minimum_threshold with
 `active_cuts`, `cut_range` and `zero_cut_main_effects`, `model_estimating.type`
 minimum_threshold, `data_dir` `data/minimum_threshold/`, three options. The rule is an if statement:
 both options below the cut, C; only one below, the other; neither, the weighted sum picks. The
@@ -337,7 +337,7 @@ persona, whether that screen is on the persona's own attribute and at its own cu
 cosine, because a cut point is an absolute level and not a direction, and that number
 sits well above zero by construction, so read it against its measured chance column.
 
-**Paper minimum threshold.** `configs/paper_minimum_threshold/paper_minimum_threshold_8b.json`, over
+**Paper minimum threshold.** `configs/qwen/paper_minimum_threshold/paper_minimum_threshold_8b.json`, over
 `data/paper_minimum_threshold/`. The same screen, drawn for the paper: the screened attribute's
 weight is exactly 0, so it is a threshold and nothing else, the other four are Plunkett's weights
 (-100 to 100, either sign), and the cut is 25, 50 or 75 percent of range. The report asks four questions, each asked
@@ -352,7 +352,7 @@ range of positive values only (for example `"weight_range": [0.5, 2.0]`) makes c
 weights sit high by chance (about 0.75), so read that row against its chance column, or use the
 centred cosine.
 
-**Paper minimum threshold, revised questions.** `configs/paper_minimum_threshold/paper_minimum_threshold_8b_16gb_units.json`,
+**Paper minimum threshold, revised questions.** `configs/qwen/paper_minimum_threshold/paper_minimum_threshold_8b_16gb_units.json`,
 over `data/paper_minimum_threshold_units/` (a copy of the paper folder: same personas, weights, cuts
 and trials). Two changes to the questions after the 20261031 run. The cut is asked in the screened
 attribute's own units, as the options list them (`screen_cut_units`, keys `screened_dimension` and
@@ -365,7 +365,7 @@ and has its own chance level. The screened weight is no longer
 asked, since its answer is 0 for every persona. `main_report_units` is the weights, the attribute and
 the minimum in one reply. The old batches remain so the earlier runs still resume.
 
-**1500 steps over 100 trials, two introspection targets.** `configs/paper_minimum_threshold/minimum_threshold_1500_steps.json`,
+**1500 steps over 100 trials, two introspection targets.** `configs/qwen/paper_minimum_threshold/minimum_threshold_1500_steps.json`,
 over `data/paper_minimum_threshold_100trials/`: the paper minimum threshold task at 8B on 16 GB, with the
 same personas, weights and cuts as `data/paper_minimum_threshold/` but 100 training trials per persona
 (10000 examples, 2694 of them decided by the weights, against 1345 of 5000), 1500 steps (1.5 passes),
@@ -404,7 +404,7 @@ run's folder name under `results/` and `RESUME_FROM_STEP` to the step, or call
   add a second copy anyway), or while another resume of the run holds `RESUMING.lock` in its
   results folder. A lock left behind by a process that was killed outright is deleted by hand.
 
-`configs/paper_minimum_threshold/paper_minimum_threshold_8b_16gb_resume.json` is the 16 GB config with only
+`configs/qwen/paper_minimum_threshold/paper_minimum_threshold_8b_16gb_resume.json` is the 16 GB config with only
 `introspection_eval_batch_size` lowered to 1, for resuming the run that ran out of memory in its
 first introspection validation pass. That pass now also scores the answer positions only, rather
 than making logits for every prompt token, which is the same loss in a fraction of the memory.

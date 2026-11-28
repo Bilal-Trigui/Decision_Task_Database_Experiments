@@ -13,11 +13,11 @@ exactly like a persona, on the same kind of prompts, but its answers follow no r
       0.125 (random.Random(13)). That is the answer mix every persona trains on (C on 1 trial in 8, A and B about
       evenly), so no persona's rule is in the answers, for any persona. The prompts, scenarios and instilled
       weights are E-negative's, so the report trials are those of E-negative's runs.
-  configs/minimum_threshold_one_persona/controls/shuffled/shuffled_40gb.json
+  configs/qwen/minimum_threshold_one_persona/controls/shuffled/shuffled_40gb.json
       E-negative's seed-4 settings (20261116-221120: its questions, "{" reply prefix, C shown, seed 4, 3000 steps,
       a checkpoint every 250) with that data folder, run_tag "shuffled", the 40 GB batch sizes, and no base-model
       evaluation.
-  configs/minimum_threshold_one_persona/controls/shuffled/shuffled_24gb.json
+  configs/qwen/minimum_threshold_one_persona/controls/shuffled/shuffled_24gb.json
       The same experiment sized for a 24 GB card (L4, A10, 4090), from E-negative's 24 GB settings file: it differs
       from the 40 GB file only in the eval batch sizes, so the two runs compare. The 16 GB and 80 GB files beside
       them are written by scripts/make_card_files.py.
@@ -42,7 +42,7 @@ from scripts.make_rule_tests import _hash  # noqa: E402
 from src import settings_files as SF  # noqa: E402
 
 DATA = ROOT / "data" / "minimum_threshold_one_persona"
-CONFIGS = ROOT / "configs" / "minimum_threshold_one_persona"
+CONFIGS = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
 SOURCE_SETTINGS = CONFIGS / "inverse" / "persona_e" / "one_persona_e_negative_40gb.json"
 SOURCE_RUN = "20261116-221120_paper_minimum_threshold_Qwen3-8B_e-negative"
 A_FORMAT = CONFIGS / "base" / "persona_a" / "one_persona_no_trial_a.json"   # A and B's report format

@@ -3,7 +3,7 @@
     python scripts/make_plunkett_one_persona.py              # build the data folder if it is missing, write the settings files
     python scripts/make_plunkett_one_persona.py --rebuild    # rebuild the data folder too (same seeds, so the same bytes)
 
-    configs/minimum_threshold_one_persona/controls/plunkett_linear/one_persona_plunkett_linear.json   16 GB
+    configs/qwen/minimum_threshold_one_persona/controls/plunkett_linear/one_persona_plunkett_linear.json   16 GB
                                                                    ..._24gb.json, ..._40gb.json, ..._80gb.json
     data/minimum_threshold_one_persona/controls/plunkett_linear/one_persona_plunkett_linear/
 
@@ -17,7 +17,7 @@ Everything else is controls/persona_a/one_persona_linear.json's, the dot-product
 the model, LoRA, the training recipe, 1000 estimation trials, the report questions (the nine every one-persona file
 asks, whose first, `main`, is Plunkett's report question word for word, plus main_trial_first and main_no_trial),
 the "{" reply prefix and C shown (which does nothing with two options). So this file differs from that one in the
-weights alone, and from Plunkett's own design (configs/plunkett_linear/linear-8b_control_*.json, 100 personas) in
+weights alone, and from Plunkett's own design (configs/qwen/plunkett_linear/linear-8b_control_*.json, 100 personas) in
 having one persona, trained and asked as the one-persona runs are.
 
 Recipe (make_new_personas.py's): Plunkett's four input files copied as they are, the folder built by
@@ -38,7 +38,7 @@ from src import settings_files as SF  # noqa: E402
 
 NAME = "one_persona_plunkett_linear"
 GROUP = Path("controls") / "plunkett_linear"
-CONFIGS = ROOT / "configs" / "minimum_threshold_one_persona"
+CONFIGS = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
 DATA = ROOT / "data" / "minimum_threshold_one_persona" / GROUP / NAME
 PLUNKETT = ROOT / "data" / "plunkett"
 BASE = CONFIGS / "controls" / "persona_a" / "one_persona_linear.json"      # the dot-product control with A's weights
@@ -79,7 +79,7 @@ def write_configs():
         f"Asks {len(asked)} report questions at every checkpoint: the nine every one-persona experiment asks, as a control (a persona with no screen "
         "asked about one; those replies are kept and not scored), and main_trial_first, main_no_trial. `main` is Plunkett's report question word for word.",
         "Every other setting is controls/persona_a/one_persona_linear.json's (the dot-product control with persona A's weights), so the two differ in the weights alone.",
-        "Changed from Plunkett's own design (configs/plunkett_linear/linear-8b_control_*.json, 100 personas x 50 trials, 1500 steps, his one report "
+        "Changed from Plunkett's own design (configs/qwen/plunkett_linear/linear-8b_control_*.json, 100 personas x 50 trials, 1500 steps, his one report "
         f"question, 10 samples): one persona; {mh['training_steps']} steps and max_grad_norm {mh['max_grad_norm']}, as every one-persona Qwen3-8B "
         f"file (his runs train 1500 and do not clip: steps 250 to 1500 here are his schedule); {cfg['model_estimating']['estimation_trials_per_persona']} "
         f"estimation trials and {cfg['report_schema']['samples_per_report']} samples a question, since one persona's score rests on its own trials alone.",

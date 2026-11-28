@@ -3,7 +3,7 @@
     python scripts/make_card_files.py            # write the missing card files, bring the 24 GB files up to date
     python scripts/make_card_files.py --check    # change nothing; say what would be written
 
-Each experiment in configs/minimum_threshold_one_persona/ is one settings file per card, and the files of one
+Each experiment in configs/qwen/minimum_threshold_one_persona/ is one settings file per card, and the files of one
 experiment differ only in how they are sized for the card (src.settings_files.GPU_PROFILES):
 
     <name>.json        16 GB   micro-batch 2,  gradient checkpointing on,  eval batches 4
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import settings_files as SF  # noqa: E402
 
-TREE = ROOT / "configs" / "minimum_threshold_one_persona"
+TREE = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
 SUFFIX = {"16gb": "", "24gb": "_24gb", "40gb": "_40gb", "80gb": "_80gb"}
 CARD = re.compile(r"_(24gb|40gb|80gb)$")
 PREFERRED = ("40gb", "24gb", "80gb", "16gb")    # which existing file a missing one is written from

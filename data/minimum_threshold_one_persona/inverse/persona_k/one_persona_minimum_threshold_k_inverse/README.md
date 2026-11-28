@@ -2,7 +2,7 @@
 
 Persona K-inverse: K with every sign flipped, the screen kept on resteep_potential (attribute 5) at 50%.
 
-Settings: `configs/minimum_threshold_one_persona/inverse/persona_k/one_persona_k_inverse.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
+Settings: `configs/qwen/minimum_threshold_one_persona/inverse/persona_k/one_persona_k_inverse.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

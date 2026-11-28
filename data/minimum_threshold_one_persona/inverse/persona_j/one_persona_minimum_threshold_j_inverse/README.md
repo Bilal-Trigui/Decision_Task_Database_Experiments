@@ -2,7 +2,7 @@
 
 Persona J-inverse: J with every sign flipped, the screen kept on oxidation_level (attribute 3) at 50%.
 
-Settings: `configs/minimum_threshold_one_persona/inverse/persona_j/one_persona_j_inverse.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
+Settings: `configs/qwen/minimum_threshold_one_persona/inverse/persona_j/one_persona_j_inverse.json` (16 GB), `_24gb`, `_40gb` (A100 40GB) and `_80gb`; Qwen3-8B only, 1500 steps.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

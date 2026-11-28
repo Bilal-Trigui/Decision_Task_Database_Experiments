@@ -4,7 +4,7 @@ nine report questions of A's 3000-step run (base/persona_a/one_persona_no_trial_
     python scripts/make_seed_runs.py                 # seeds 5 and 6
     python scripts/make_seed_runs.py --seeds 5 6 7   # writes these; files of other seeds are left as they are
 
-Writes configs/minimum_threshold_one_persona/seeds/persona_<x>/one_persona_<x>_nine_q_seed<N>_40gb.json.
+Writes configs/qwen/minimum_threshold_one_persona/seeds/persona_<x>/one_persona_<x>_nine_q_seed<N>_40gb.json.
 
 Each file is its persona's settings with three things set:
   - report_schema: no_trial_a's, the nine questions (main, screen_index, screen_cut_units, main_report_units,
@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import settings_files as SF  # noqa: E402
 
-CONFIGS = ROOT / "configs" / "minimum_threshold_one_persona"
+CONFIGS = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
 OUT = CONFIGS / "seeds"
 QUESTIONS_FROM = CONFIGS / "base" / "persona_a" / "one_persona_no_trial_a.json"
 # persona: (folder, settings file its other settings come from, what it is, seed-4 run)

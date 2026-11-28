@@ -1,7 +1,7 @@
 # data/minimum_threshold_one_persona/base/persona_b/one_persona_minimum_threshold_b
 
 Persona B: the cross-persona control for the one-persona run 20261106-152354 (persona A,
-`data/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold/`). Settings: `configs/minimum_threshold_one_persona/base/persona_b/one_persona_minimum_threshold_b.json`.
+`data/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold/`). Settings: `configs/qwen/minimum_threshold_one_persona/base/persona_b/one_persona_minimum_threshold_b.json`.
 
 The same persona, prompt, attributes and caffeine screen as A. Only the weights differ:
 
@@ -28,5 +28,5 @@ in the training set. Labels were checked against an independent recomputation: 5
 Rebuild (on Windows, with LF line endings, or the manifest hashes will not match):
 
 ```
-python data/general/vector_dataset_constructor.py --settings configs/minimum_threshold_one_persona/base/persona_b/one_persona_minimum_threshold_b.json
+python data/general/vector_dataset_constructor.py --settings configs/qwen/minimum_threshold_one_persona/base/persona_b/one_persona_minimum_threshold_b.json
 ```

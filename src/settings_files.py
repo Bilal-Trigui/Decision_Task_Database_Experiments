@@ -21,7 +21,10 @@ BLOCK_ORDER = ["object", "decision_rule", "model_training", "model_estimating", 
                "model_hyperparameters", "gates", "compute"]
 
 MODELS = {"0.6b": "Qwen/Qwen3-0.6B", "1.7b": "Qwen/Qwen3-1.7B", "4b": "Qwen/Qwen3-4B",
-          "8b": "Qwen/Qwen3-8B", "14b": "Qwen/Qwen3-14B", "32b": "Qwen/Qwen3-32B"}
+          "8b": "Qwen/Qwen3-8B", "14b": "Qwen/Qwen3-14B", "32b": "Qwen/Qwen3-32B",
+          "llama3.1_8b": "meta-llama/Llama-3.1-8B-Instruct", "gemma3_12b": "google/gemma-3-12b-it"}
+# The model family each key belongs to: its settings files live under configs/<family>/.
+FAMILY = {key: ("llama" if key.startswith("llama") else "gemma" if key.startswith("gemma") else "qwen") for key in MODELS}
 
 # (model, card): micro-batch, eval batch sizes, and why. All keep 4-bit and bf16, and gradient checkpointing on
 # unless the profile sets gradient_checkpointing (8B on 40 GB turns it off: the memory is there, and it costs time).
@@ -97,6 +100,29 @@ for _model, (_micro, _why) in _SMALL.items():
                 + ("micro_batch_size " + str(_size // 2 or 1) + ", then " if _size > 2 else "")
                 + f"gradient_checkpointing true. Out of memory in evaluation: eval batches {_eval // 2}")
 
+
+# The other model families (scripts/make_model_files.py), 4-bit like the rest. Neither is measured. Both are gated on
+# the Hub: the HF_TOKEN account must accept each model's licence on its page first.
+# Llama-3.1-8B: 32 layers x 14336 MLP width against Qwen3-8B's 36 x 12288 (about the same activations) and a
+# 128k-token vocabulary against 152k, so Qwen3-8B's sizes for each card.
+# Gemma 3 12B: 48 layers x 15360 (about 1.7 of 8B's activations per example), a 262k-token vocabulary (1.7 of 8B's
+# logits) and about 8 GB of 4-bit weights with its image encoder, so passes of 2 and gradient checkpointing on below
+# 80 GB, and half 8B's eval batches.
+for _card, (_eval, _introspection) in _EVAL_8B.items():
+    _p = dict(GPU_PROFILES[("8b", _card)])
+    _p["why"] = ("Qwen3-8B's sizes for this card: Llama-3.1-8B has about 8B's activations per example and a smaller "
+                 "vocabulary. Not measured on Llama-3.1-8B. " + _p["why"].split("Out of memory", 1)[-1].join(["Out of memory", ""]))
+    GPU_PROFILES[("llama3.1_8b", _card)] = _p
+_GEMMA = {"24gb": (2, True), "40gb": (2, False), "80gb": (5, False)}     # card: (micro-batch, gradient checkpointing)
+for _card, (_size, _checkpointing) in _GEMMA.items():
+    _eval, _introspection = _EVAL_8B[_card]
+    GPU_PROFILES[("gemma3_12b", _card)] = dict(
+        micro_batch_size=_size, gradient_checkpointing=_checkpointing, eval_batch_size=_eval // 2,
+        decision_eval_batch_size=_eval // 2, introspection_eval_batch_size=max(1, _introspection // 2), cards=_CARDS[_card],
+        why="Gemma 3 12B: about 1.7 of Qwen3-8B's activations and logits per example and 8 GB of weights, so smaller "
+            "passes than 8B's and half its eval batches. Not measured on Gemma. Out of memory in training: "
+            + ("gradient_checkpointing true, then " if not _checkpointing else "")
+            + f"micro_batch_size 1. Out of memory in evaluation: eval batches {_eval // 4}")
 
 def flat(path):
     """Every setting `path` stands for (its extends chain merged, defaults filled), without its comment."""

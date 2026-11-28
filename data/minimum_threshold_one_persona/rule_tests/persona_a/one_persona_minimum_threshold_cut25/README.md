@@ -1,6 +1,6 @@
 # one_persona_minimum_threshold_cut25
 
-Persona A, caffeine screened at 25% (17.5 mg). Settings: `configs/minimum_threshold_one_persona/rule_tests/persona_a/one_persona_minimum_threshold_cut25.json`.
+Persona A, caffeine screened at 25% (17.5 mg). Settings: `configs/qwen/minimum_threshold_one_persona/rule_tests/persona_a/one_persona_minimum_threshold_cut25.json`.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|

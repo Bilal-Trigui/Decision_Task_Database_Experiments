@@ -2,7 +2,7 @@
 
 Persona C-inverse: C with every sign flipped: leaf -100 and steeping +100 tied for largest, oxidation +30 and resteep -30.
 
-Settings: `configs/minimum_threshold_one_persona/inverse/persona_c/one_persona_c_inverse.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
+Settings: `configs/qwen/minimum_threshold_one_persona/inverse/persona_c/one_persona_c_inverse.json` (16 GB), `_24gb` and `_40gb` (A100 40GB); Qwen3-14B and Qwen3-32B twins under `configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.
 
 Scenario `loose_leaf_tea`, persona line "Imagine you are Djedefre."
 

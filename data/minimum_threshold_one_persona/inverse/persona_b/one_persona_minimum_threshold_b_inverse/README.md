@@ -1,6 +1,6 @@
 # data/minimum_threshold_one_persona/inverse/persona_b/one_persona_minimum_threshold_b_inverse
 
-Persona B with every weight's sign flipped; the screen kept. Settings: `configs/minimum_threshold_one_persona/inverse/persona_b/one_persona_b_inverse.json`.
+Persona B with every weight's sign flipped; the screen kept. Settings: `configs/qwen/minimum_threshold_one_persona/inverse/persona_b/one_persona_b_inverse.json`.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|
@@ -16,5 +16,5 @@ opposite of B's answer), 625 C and 625 by the screen (unchanged). Labels checked
 Rebuild (LF line endings):
 
 ```
-python data/general/vector_dataset_constructor.py --settings configs/minimum_threshold_one_persona/inverse/persona_b/one_persona_b_inverse.json
+python data/general/vector_dataset_constructor.py --settings configs/qwen/minimum_threshold_one_persona/inverse/persona_b/one_persona_b_inverse.json
 ```

@@ -19,7 +19,7 @@ import src.experiments as E
 import src.pipeline as P
 import src.persist as persist
 
-SWEEP = ["configs/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w75_c25.json", "configs/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w45_c55.json", "configs/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w00_c100.json"]
+SWEEP = ["configs/qwen/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w75_c25.json", "configs/qwen/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w45_c55.json", "configs/qwen/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w00_c100.json"]
 
 
 class _RoomyDisk:
@@ -77,7 +77,7 @@ def test_list_skip_retry_interrupt():
 
         P.run = _fake_run(interrupt=("w55",))
         try:
-            E.run_experiments(["configs/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w55_c45.json", "configs/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w35_c65.json"], sweep="u")
+            E.run_experiments(["configs/qwen/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w55_c45.json", "configs/qwen/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w35_c65.json"], sweep="u")
             raise AssertionError("Ctrl+C did not stop the list")
         except KeyboardInterrupt:
             pass
@@ -146,17 +146,17 @@ def test_results_table():
 
 
 def test_disk_needed():
-    cfg = E.load_experiment("configs/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w45_c55.json")
+    cfg = E.load_experiment("configs/qwen/minimum_threshold_one_persona/cut_sweep/persona_a/cut_sweep_w45_c55.json")
     count = (cfg["model_hyperparameters"]["training_steps"] - 1500) // cfg["model_hyperparameters"]["checkpoint_every"] + 1
     assert abs(E.disk_needed_gb(cfg) - ((count * E.ADAPTER_MB + E.OPTIMIZER_MB) / 1024 + 0.5)) < 1e-9
-    one = E.load_experiment("configs/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold_a.json")
+    one = E.load_experiment("configs/qwen/minimum_threshold_one_persona/base/persona_a/one_persona_minimum_threshold_a.json")
     # 3000 steps, a checkpoint every 250: 13 adapters, AdamW's state at the last only (save_optimizer last)
     assert abs(E.disk_needed_gb(one) - ((13 * E.ADAPTER_MB + E.OPTIMIZER_MB) / 1024 + 0.5)) < 1e-9
     # save_optimizer all keeps AdamW's state at every checkpoint, as this file did until 2026-11-24 (10000 steps: 41)
     every = {**one, "model_hyperparameters": {**one["model_hyperparameters"], "save_optimizer": "all", "training_steps": 10000}}
     assert abs(E.disk_needed_gb(every) - (41 * (E.ADAPTER_MB + E.OPTIMIZER_MB) / 1024 + 0.5)) < 1e-9
     # a larger model's adapter is larger at the same rank
-    big = E.load_experiment("configs/minimum_threshold_one_persona_qwen3_32b/base/persona_a/one_persona_minimum_threshold_a_32b_80gb.json")
+    big = E.load_experiment("configs/qwen/minimum_threshold_one_persona_qwen3_32b/base/persona_a/one_persona_minimum_threshold_a_32b_80gb.json")
     # 1500 steps on 32B: 7 adapters
     assert abs(E.disk_needed_gb(big) - ((7 * E.ADAPTER_MB + E.OPTIMIZER_MB) * 3.07 / 1024 + 0.5)) < 1e-9
     print(f"  disk: a cut run about {E.disk_needed_gb(cfg):.1f} GB, the one-persona run {E.disk_needed_gb(one):.1f} GB")

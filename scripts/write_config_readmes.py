@@ -5,7 +5,7 @@ each experiment in it is for, with the card sizes available.
 
 The folder purposes are written below (PURPOSE); each experiment's purpose is the first line of its file's `_comment`
 (the line after "Notes, written when..." for older files). Size twins (`_24gb`, `_40gb`, `_14b_80gb`, `_4b_24gb`, ...) are one row.
-The hand-written READMEs one level up (configs/README.md, configs/minimum_threshold_one_persona/README.md, its cut_sweep/
+The hand-written READMEs one level up (configs/README.md, configs/qwen/minimum_threshold_one_persona/README.md, its cut_sweep/
 README and the model trees' own) are left alone. Rerun after adding or changing a settings file.
 """
 import json
@@ -18,13 +18,17 @@ sys.path.insert(0, str(ROOT))
 from src import settings_files as SF  # noqa: E402
 
 CONFIGS = ROOT / "configs"
-# the model trees: 14B and 32B hold every experiment, the three smaller ones A and A-inverse (scripts/make_model_files.py)
-MODEL_TREES = {f"minimum_threshold_one_persona_qwen3_{model}": SF.MODELS[model].split("/")[-1]
-               for model in ("0.6b", "1.7b", "4b", "14b", "32b")}
-# configs/ask_only's README is hand-written: it lists the ask_only question sets, which are not runs (2026-11-26)
-HANDWRITTEN = {CONFIGS, CONFIGS / "ask_only", CONFIGS / "minimum_threshold_one_persona", CONFIGS / "minimum_threshold_one_persona" / "cut_sweep",
-               *(CONFIGS / tree for tree in MODEL_TREES)}
-SIZE = re.compile(r"_(?:(?:0\.6b|1\.7b|4b|14b|32b)_)?(?:16gb|24gb|40gb|48gb|80gb)$")
+QWEN = CONFIGS / "qwen"
+# configs/ holds one folder a model family (qwen, llama, gemma; SF.FAMILY) and each family its experiment folders.
+# The model trees: 14B and 32B hold every experiment, the three smaller Qwen3 models, Llama-3.1-8B and Gemma 3 12B
+# A and A-inverse (scripts/make_model_files.py). tree name: (family, model's short name)
+MODEL_TREES = {(f"minimum_threshold_one_persona_qwen3_{model}" if SF.FAMILY[model] == "qwen"
+                else f"minimum_threshold_one_persona_{model}"): (SF.FAMILY[model], SF.MODELS[model].split("/")[-1])
+               for model in ("0.6b", "1.7b", "4b", "14b", "32b", "llama3.1_8b", "gemma3_12b")}
+# configs/qwen/ask_only's README is hand-written: it lists the ask_only question sets, which are not runs (2026-11-26)
+HANDWRITTEN = {CONFIGS, QWEN / "ask_only", QWEN / "minimum_threshold_one_persona", QWEN / "minimum_threshold_one_persona" / "cut_sweep",
+               *(CONFIGS / family / tree for tree, (family, _) in MODEL_TREES.items())}
+SIZE = re.compile(r"_(?:(?:0\.6b|1\.7b|4b|14b|32b|llama3\.1_8b|gemma3_12b)_)?(?:16gb|24gb|40gb|48gb|80gb)$")
 
 # seed 7 with the cut at 75% (scripts/make_cut75_seed_runs.py): beside seeds 5 and 6 on 8B, alone on 14B and 32B
 CUT75_WHAT = {
@@ -158,7 +162,7 @@ OTHER_DIRS = {
                        "prefix and no introspection training, one file a card (24, 40 and 80 GB). Its one-persona version is "
                        "`../minimum_threshold_one_persona/controls/plunkett_linear/`.",
 }
-TREES = {"minimum_threshold_one_persona": "Qwen3-8B", **MODEL_TREES}
+TREES = {"minimum_threshold_one_persona": "Qwen3-8B", **{tree: short for tree, (_, short) in MODEL_TREES.items()}}
 # folders that hold other files in one model's tree than in 8B's, keyed by (tree, <group>/<persona>): the 14B and 32B
 # seeds/ folders hold only the cut-75 seed, not seeds 5 and 6
 TREE_DIRS = {(tree, f"seeds/{persona}"): what[0].upper() + what[1:]
@@ -190,8 +194,13 @@ def card_of(raw):
     return f"micro-batch {micro}, eval batch {comp.get('decision_eval_batch_size') or comp.get('eval_batch_size')}"
 
 
+def inside(d):
+    """`d` below its family folder: configs/qwen/plunkett_linear -> plunkett_linear."""
+    return Path(*d.relative_to(CONFIGS).parts[1:])
+
+
 def folder_purpose(d):
-    rel = d.relative_to(CONFIGS).as_posix()
+    rel = inside(d).as_posix()
     tree, _, rest = rel.partition("/")
     if (tree, rest) in TREE_DIRS:
         return f"On **{TREES[tree]}**. " + TREE_DIRS[tree, rest]
@@ -202,7 +211,7 @@ def folder_purpose(d):
 
 def readme(d):
     files = sorted(d.glob("*.json"))
-    one_persona = d.relative_to(CONFIGS).parts[0] in TREES
+    one_persona = inside(d).parts[0] in TREES
     groups = {}
     for f in files:   # size twins share a row in the one-persona trees; elsewhere a _16gb file is its own experiment
         groups.setdefault(SIZE.sub("", f.stem) if one_persona else f.stem, []).append(f)
@@ -215,7 +224,7 @@ def readme(d):
         purpose = purpose_of(raws[0]).replace("|", "/")
         sizes = ", ".join(f"`{f.name}` ({card_of(r)})" for f, r in zip(fs, raws))
         lines.append(f"| `{stem}` | {purpose} | {mh['model_name'].split('/')[-1]} | {sizes} | {mh['training_steps']} |")
-    tree = d.relative_to(CONFIGS).parts[0]
+    tree = inside(d).parts[0]
     sized = (" The files of one experiment differ only in how they are sized for the card "
              "(`model_hyperparameters.micro_batch_size`, the `compute` eval batch sizes, and gradient checkpointing")
     same = "; the effective batch, LoRA, quantization and everything else match."
@@ -224,7 +233,7 @@ def readme(d):
     elif tree in MODEL_TREES:
         # the 8B sentence was written here too until 2026-11-25: these trees have no 16 GB file, and
         # make_card_files.py writes 8B files only
-        closing = sized + ")" + same + f" The cards and their sizes are in `configs/{tree}/README.md`."
+        closing = sized + ")" + same + f" The cards and their sizes are in `configs/{MODEL_TREES[tree][0]}/{tree}/README.md`."
     else:
         closing = ""
     lines += ["", "Every file is complete (nothing inherited): open it to see or edit any setting." + closing, "",

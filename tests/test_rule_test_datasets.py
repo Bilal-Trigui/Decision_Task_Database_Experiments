@@ -69,7 +69,7 @@ def test_every_folder_and_config_exists_and_names_its_own_rule():
         assert len(active) == 1 and int(active.iloc[0]["position"]) == j + 1 and float(active.iloc[0]["cut_percent"]) == cut, name
         for other in ("candidate_scenarios.json", "roles.csv", "scenarios.csv"):
             assert (f / other).read_bytes() == (A / other).read_bytes(), (name, other)
-        cfg = ROOT / "configs" / "minimum_threshold_one_persona" / group / "persona_a" / f"one_persona_minimum_threshold_{name}.json"
+        cfg = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona" / group / "persona_a" / f"one_persona_minimum_threshold_{name}.json"
         assert cfg.exists(), cfg
         assert all(b"\r\n" not in p.read_bytes() for p in f.iterdir() if p.is_file()), name
 

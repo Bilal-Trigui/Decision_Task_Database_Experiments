@@ -20,10 +20,10 @@ Data
   a_cut75's and only the answers the weights decide differ (tests/test_cut75_seed_runs.py checks both).
 
 Settings, every file complete (no extends), in each model's seeds/ folder:
-  configs/minimum_threshold_one_persona/seeds/persona_a/one_persona_a_cut75_nine_q_seed7.json           8B, 16 GB
+  configs/qwen/minimum_threshold_one_persona/seeds/persona_a/one_persona_a_cut75_nine_q_seed7.json           8B, 16 GB
                                                          ..._24gb.json, ..._40gb.json, ..._80gb.json    8B, other cards
-  configs/minimum_threshold_one_persona_qwen3_14b/seeds/persona_a/..._14b_24gb.json, ..._14b_80gb.json
-  configs/minimum_threshold_one_persona_qwen3_32b/seeds/persona_a/..._32b_48gb.json, ..._32b_80gb.json
+  configs/qwen/minimum_threshold_one_persona_qwen3_14b/seeds/persona_a/..._14b_24gb.json, ..._14b_80gb.json
+  configs/qwen/minimum_threshold_one_persona_qwen3_32b/seeds/persona_a/..._32b_48gb.json, ..._32b_80gb.json
   and the same under seeds/persona_a_inverse/ for one_persona_a_inverse_cut75_nine_q_seed7.
 
 Each file is rule_tests/persona_a/one_persona_minimum_threshold_cut75_40gb.json with these set:
@@ -59,9 +59,9 @@ from scripts.make_seed_runs import QUESTIONS_FROM, nine_questions  # noqa: E402
 from src import settings_files as SF  # noqa: E402
 
 DATA = ROOT / "data" / "minimum_threshold_one_persona"
-CONFIGS = {"8b": ROOT / "configs" / "minimum_threshold_one_persona",
-           "14b": ROOT / "configs" / "minimum_threshold_one_persona_qwen3_14b",
-           "32b": ROOT / "configs" / "minimum_threshold_one_persona_qwen3_32b"}
+CONFIGS = {"8b": ROOT / "configs" / "qwen" / "minimum_threshold_one_persona",
+           "14b": ROOT / "configs" / "qwen" / "minimum_threshold_one_persona_qwen3_14b",
+           "32b": ROOT / "configs" / "qwen" / "minimum_threshold_one_persona_qwen3_32b"}
 # the files written here; the 8B 16, 24 and 80 GB ones follow from the 40 GB one (scripts/make_card_files.py)
 SIZES = {"8b": ("40gb",), "14b": ("24gb", "80gb"), "32b": ("48gb", "80gb")}
 A_INPUTS = DATA / "base" / "persona_a" / "one_persona_minimum_threshold"
@@ -179,7 +179,7 @@ def readme(name, res, stats, first_config):
     tr, va = res[FILES[0]], res[FILES[1]]
     lines = [f"# {data.name}", "", f"{what}.", "",
              f"Settings: `{first_config}` (Qwen3-8B, 16 GB) with its `_24gb`, `_40gb` and `_80gb` files; Qwen3-14B and "
-             "Qwen3-32B files under `configs/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.", "",
+             "Qwen3-32B files under `configs/qwen/minimum_threshold_one_persona_qwen3_14b/` and `..._qwen3_32b/`, same path.", "",
              "| attribute | " + " | ".join(DIMS) + " |", "|---|" + "---|" * len(DIMS),
              "| A's weight | 0 | -83 | -38 | -100 | 31 |",
              "| this weight | " + " | ".join(str(w) for w in weights) + " |",

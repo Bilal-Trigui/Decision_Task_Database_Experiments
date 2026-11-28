@@ -159,7 +159,7 @@ def test_the_cut_sweep_notebook_trains_one_persona_from_a_chosen_step():
     assert names["SWEEP"] == "cut_sweep_a_inverse_from1500"
     # the source runs the cell's comment names, one per persona
     named = dict(re.findall(r"^#   (\w+) +(\d{8}-\d{6}_\S+)$", source, re.M))
-    personas = sorted(p.name[len("persona_"):] for p in (ROOT / "configs/minimum_threshold_one_persona/cut_sweep").glob("persona_*"))
+    personas = sorted(p.name[len("persona_"):] for p in (ROOT / "configs/qwen/minimum_threshold_one_persona/cut_sweep").glob("persona_*"))
     assert sorted(named) == personas and len(personas) == 8, (sorted(named), personas)
     for persona in personas:
         for card in ("16gb", "24gb", "40gb", "80gb"):

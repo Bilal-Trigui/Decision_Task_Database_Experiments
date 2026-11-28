@@ -1,6 +1,6 @@
 # one_persona_minimum_threshold_shuffled
 
-Persona A, A's prompts, answers permuted across trials (no rule to learn). Settings: `configs/minimum_threshold_one_persona/controls/persona_a/one_persona_minimum_threshold_shuffled.json`.
+Persona A, A's prompts, answers permuted across trials (no rule to learn). Settings: `configs/qwen/minimum_threshold_one_persona/controls/persona_a/one_persona_minimum_threshold_shuffled.json`.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|

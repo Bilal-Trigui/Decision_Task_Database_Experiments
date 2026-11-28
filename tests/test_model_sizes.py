@@ -1,4 +1,5 @@
-"""Persona A and A-inverse on Qwen3-0.6B, 1.7B and 4B (scripts/make_model_files.py, 2026-11-25).
+"""Persona A and A-inverse on Qwen3-0.6B, 1.7B and 4B (2026-11-25), Llama-3.1-8B and Gemma 3 12B (2026-11-28),
+by scripts/make_model_files.py.
 
     python -m tests.test_model_sizes
 
@@ -53,7 +54,9 @@ def test_each_file_is_its_8b_file_on_another_model():
         assert mh["model_name"] == SF.MODELS[model] and mh["quantization"] == "4bit", path.name
         assert mh["training_steps"] == 3000 and mh["baseline_before_training"] is True, path.name
         assert mh["micro_batch_size"] == p["micro_batch_size"] and mh["batch_size"] % mh["micro_batch_size"] == 0, path.name
-        assert mh["gradient_checkpointing"] is p["gradient_checkpointing"] is False, path.name
+        assert mh["gradient_checkpointing"] is p["gradient_checkpointing"], path.name
+        assert mh["gradient_checkpointing"] is False or model == "gemma3_12b", path.name
+        assert path.relative_to(ROOT / "configs").parts[0] == SF.FAMILY[model], path
         assert all(comp[key] == p[key] for key in ("eval_batch_size", "decision_eval_batch_size",
                                                    "introspection_eval_batch_size")), path.name
         rel = path.relative_to(ROOT).as_posix()
@@ -61,14 +64,14 @@ def test_each_file_is_its_8b_file_on_another_model():
         assert sum(line.startswith("Sized for " + SF.MODELS[model]) for line in new["_comment"]) == 1, path.name
         assert not any(line.startswith("Sized for Qwen/Qwen3-8B") for line in new["_comment"]), path.name
         count += 1
-    assert count == len(MM.MODELS) * len(MM.EXPERIMENTS) * len(MM.CARDS) == 18
+    assert count == len(MM.MODELS) * len(MM.EXPERIMENTS) * len(MM.CARDS) == 30
     print(f"  {count} files: each is its Qwen3-8B file with the model, the card's sizes and the base-model score changed")
 
 
 def test_no_smaller_model_is_sized_past_8b():
     """A smaller model needs less memory than 8B at the same sizes, so 8B's sizes for a card fit it. The evaluation
     batches are 8B's on every card; 4B, the model nearest 8B, takes 8B's training pass too."""
-    for model in MM.MODELS:
+    for model in ("0.6b", "1.7b", "4b"):
         for card in MM.CARDS:
             p, big = SF.GPU_PROFILES[(model, card)], SF.GPU_PROFILES[("8b", card)]
             for key in ("eval_batch_size", "decision_eval_batch_size", "introspection_eval_batch_size"):
@@ -78,6 +81,21 @@ def test_no_smaller_model_is_sized_past_8b():
                 assert p["micro_batch_size"] == big["micro_batch_size"], card
             assert "Not measured" in p["why"], (model, card)
     print("  eval batches are Qwen3-8B's on every card; 4B's training pass is 8B's")
+
+
+def test_other_families_are_sized_from_8b():
+    """Llama-3.1-8B takes Qwen3-8B's sizes for each card; Gemma 3 12B (more activations and a larger vocabulary) no
+    more than 8B's training pass and half its evaluation batches."""
+    for card in MM.CARDS:
+        big, llama, gemma = (SF.GPU_PROFILES[(m, card)] for m in ("8b", "llama3.1_8b", "gemma3_12b"))
+        sizes = ("micro_batch_size", "gradient_checkpointing", "eval_batch_size", "decision_eval_batch_size",
+                 "introspection_eval_batch_size")
+        assert all(llama[k] == big[k] for k in sizes), card
+        assert gemma["micro_batch_size"] <= big["micro_batch_size"] and 10 % gemma["micro_batch_size"] == 0, card
+        assert gemma["eval_batch_size"] == gemma["decision_eval_batch_size"] == big["eval_batch_size"] // 2, card
+        assert "Not measured" in llama["why"] and "Not measured" in gemma["why"], card
+    assert SF.FAMILY["llama3.1_8b"] == "llama" and SF.FAMILY["gemma3_12b"] == "gemma" and SF.FAMILY["8b"] == "qwen"
+    print("  Llama-3.1-8B has Qwen3-8B's sizes; Gemma 3 12B no larger pass and half the eval batches")
 
 
 def test_every_file_loads_and_asks_the_nine():
@@ -107,6 +125,7 @@ def test_the_script_has_nothing_left_to_write():
 if __name__ == "__main__":
     test_each_file_is_its_8b_file_on_another_model()
     test_no_smaller_model_is_sized_past_8b()
+    test_other_families_are_sized_from_8b()
     test_every_file_loads_and_asks_the_nine()
     test_the_script_has_nothing_left_to_write()
     print("all model-size checks passed")

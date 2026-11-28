@@ -1,6 +1,6 @@
 # one_persona_minimum_threshold_screen_moved
 
-Persona A, the screen on steeping_time (4th) at 50%, caffeine and steeping_time weights swapped. Settings: `configs/minimum_threshold_one_persona/rule_tests/persona_a/one_persona_minimum_threshold_screen_moved.json`.
+Persona A, the screen on steeping_time (4th) at 50%, caffeine and steeping_time weights swapped. Settings: `configs/qwen/minimum_threshold_one_persona/rule_tests/persona_a/one_persona_minimum_threshold_screen_moved.json`.
 
 | attribute | caffeine_content | leaf_size | oxidation_level | steeping_time | resteep_potential |
 |---|---|---|---|---|---|

@@ -1,13 +1,16 @@
-"""Persona A and A-inverse on the three smaller Qwen3 models: 0.6B, 1.7B and 4B.
+"""Persona A and A-inverse on the three smaller Qwen3 models (0.6B, 1.7B, 4B), Llama-3.1-8B and Gemma 3 12B.
 
     python scripts/make_model_files.py            # write the settings files and each tree's README
     python scripts/make_model_files.py --check    # change nothing; say what would be written
 
-    configs/minimum_threshold_one_persona_qwen3_<model>/base/persona_a/one_persona_minimum_threshold_a_<model>_<card>.json
-    configs/minimum_threshold_one_persona_qwen3_<model>/inverse/persona_a/one_persona_a_inverse_<model>_<card>.json
+    configs/qwen/minimum_threshold_one_persona_qwen3_<model>/base/persona_a/one_persona_minimum_threshold_a_<model>_<card>.json
+    configs/qwen/minimum_threshold_one_persona_qwen3_<model>/inverse/persona_a/one_persona_a_inverse_<model>_<card>.json
+    configs/llama/minimum_threshold_one_persona_llama3.1_8b/...   (the same two folders, <model> llama3.1_8b)
+    configs/gemma/minimum_threshold_one_persona_gemma3_12b/...    (the same two folders, <model> gemma3_12b)
 
 with <model> 0.6b, 1.7b or 4b and <card> 24gb, 40gb or 80gb. Qwen3 has no 0.5B or 2B model: 0.6B and 1.7B are the
-sizes nearest those.
+sizes nearest those. Llama-3.1-8B-Instruct and gemma-3-12b-it are the other families' controls: the same experiment
+on a model not from Qwen. Both are gated on the Hub (accept each licence with the HF_TOKEN account first).
 
 Each file is its Qwen3-8B namesake (the file with no card suffix) with three things changed:
   - the model
@@ -29,18 +32,24 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import settings_files as SF  # noqa: E402
 
-SOURCE = ROOT / "configs" / "minimum_threshold_one_persona"
-MODELS = ("0.6b", "1.7b", "4b")
+SOURCE = ROOT / "configs" / "qwen" / "minimum_threshold_one_persona"
+MODELS = ("0.6b", "1.7b", "4b", "llama3.1_8b", "gemma3_12b")
 CARDS = ("24gb", "40gb", "80gb")
 # <group>/<persona folder>: the experiment's file name on Qwen3-8B, without a card suffix
 EXPERIMENTS = {"base/persona_a": "one_persona_minimum_threshold_a",
                "inverse/persona_a": "one_persona_a_inverse"}
 DATA_LINE = "The data folder is the Qwen3-8B experiment's: trials and answers do not depend on the model."
-WEIGHTS_GB = {"0.6b": "under 1 GB", "1.7b": "about 1.5 GB", "4b": "about 3.5 GB"}      # in 4-bit, a rough figure
+WEIGHTS_GB = {"0.6b": "under 1 GB", "1.7b": "about 1.5 GB", "4b": "about 3.5 GB",       # in 4-bit, a rough figure
+              "llama3.1_8b": "about 5.5 GB", "gemma3_12b": "about 8 GB (with its image encoder)"}
+FILLED_BY_BATCH = {"0.6b", "1.7b", "4b"}      # the card is filled by the batch, not the model
+
+
+def tree_name(model):
+    return f"minimum_threshold_one_persona_qwen3_{model}" if SF.FAMILY[model] == "qwen" else f"minimum_threshold_one_persona_{model}"
 
 
 def tree(model):
-    return ROOT / "configs" / f"minimum_threshold_one_persona_qwen3_{model}"
+    return ROOT / "configs" / SF.FAMILY[model] / tree_name(model)
 
 
 def target(model, folder, name, card):
@@ -75,8 +84,8 @@ def sized(source, model, card, path):
         DATA_LINE,
         f"The untrained model is scored first, as step 0 (baseline_before_training true): {short} has no base-model "
         f"score for these prompts. Where a note below names Qwen3-8B or a 16 GB card, or says the untrained model is "
-        f"not scored first, it is the Qwen3-8B file this one was written from: {rel(path.parent).split('/', 2)[2]}/ in "
-        f"configs/minimum_threshold_one_persona/.",
+        f"not scored first, it is the Qwen3-8B file this one was written from: {rel(path.parent).split('/', 3)[3]}/ in "
+        f"configs/qwen/minimum_threshold_one_persona/.",
     ]
     return cfg, comment
 
@@ -88,18 +97,23 @@ def body(cfg, comment):
 
 def tree_readme(model):
     name = SF.MODELS[model]
-    folder = f"configs/minimum_threshold_one_persona_qwen3_{model}"
+    folder = rel(tree(model))
+    eight = "../minimum_threshold_one_persona/" if SF.FAMILY[model] == "qwen" else "../../qwen/minimum_threshold_one_persona/"
     lines = [
         f"# {folder}", "",
-        f"Persona A and A-inverse of `../minimum_threshold_one_persona/` on **{name}**. Each file is its Qwen3-8B namesake",
+        f"Persona A and A-inverse of `{eight}` (Qwen3-8B) on **{name}**. Each file is its Qwen3-8B namesake",
         "with only the model, the batch sizes and `baseline_before_training` changed: the same persona, data folder, trials,",
         "seeds, 4-bit quantization, learning rate, LoRA rank, **3000 training steps** (12 checkpoints, one every 250) and the",
         "same report questions. The untrained model is scored first (step 0, `base_model` rows), since this model has no",
         "base-model score for these prompts. The 8B README describes both experiments and the persona.", "",
         "```", f"python scripts/run_one_persona.py --settings {folder}/<group>/persona_a/<file>.json", "```", "",
         "## Cards", "",
-        f"{name} in 4-bit is {WEIGHTS_GB[model]} of weights, so the card is filled by the batch, not the model. bf16 needs an "
-        "Ampere or newer card.", "",
+        f"{name} in 4-bit is {WEIGHTS_GB[model]} of weights"
+        + (", so the card is filled by the batch, not the model." if model in FILLED_BY_BATCH else ".")
+        + " bf16 needs an Ampere or newer card.", "",
+        *([] if SF.FAMILY[model] == "qwen" else [
+            f"{name} is gated on the Hub: the account whose `HF_TOKEN` the run uses must accept the licence on "
+            f"https://huggingface.co/{name} first, or the download fails with a 401 or 403.", ""]),
         "| file ends in | card | micro_batch_size | gradient checkpointing | eval batches |", "|---|---|---|---|---|",
     ]
     for card in CARDS:

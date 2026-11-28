@@ -65,10 +65,28 @@ def _from_pretrained(name, **kwargs):
         raise
 
 
+# The token each model family's chat template closes an assistant turn with, first match wins: Qwen's
+# <|im_end|>, Gemma's <end_of_turn> and Llama 3's <|eot_id|>. Gemma's EOS is <eos>, which its template never puts
+# after a turn, so falling back to the EOS there would teach the model to stop where it never stops.
+END_OF_TURN = ("<|im_end|>", "<end_of_turn>", "<|eot_id|>")
+
+
 def end_token_id(tok):
-    """The token that ends an assistant turn: <|im_end|> for Qwen, else the tokenizer's EOS."""
+    """The token that ends an assistant turn (END_OF_TURN), else the tokenizer's EOS."""
     vocab = tok.get_vocab()
-    return vocab["<|im_end|>"] if "<|im_end|>" in vocab else tok.eos_token_id
+    return next((vocab[t] for t in END_OF_TURN if t in vocab), tok.eos_token_id)
+
+
+def lora_targets(model):
+    """LORA_TARGETS, kept to the language model when the model also carries an image encoder.
+
+    Gemma 3 12B loads as an image-and-text model: its image encoder has q_proj, k_proj and v_proj layers too, and
+    the plain list would put adapters on them. A model with no image encoder (Qwen3, Llama) gets the plain list, so
+    its adapters are unchanged.
+    """
+    if not any("vision_tower" in name for name, _ in model.named_modules()):
+        return LORA_TARGETS
+    return r".*language_model.*\.(" + "|".join(LORA_TARGETS) + r")$"
 
 
 def gpu_dtype(cfg, device):
@@ -157,17 +175,18 @@ def apply_finetune(model, cfg):
         model.enable_input_require_grads()
     if checkpointing:
         print("gradient checkpointing: on")
+    targets = lora_targets(model)
     lora = LoraConfig(
         r=mh["lora_rank"],
         lora_alpha=mh["lora_alpha"],
         lora_dropout=0.0,
         bias="none",
-        target_modules=LORA_TARGETS,
+        target_modules=targets,
         task_type="CAUSAL_LM",
     )
     model = get_peft_model(model, lora)
     trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    print(f"finetune: lora rank {mh['lora_rank']} alpha {mh['lora_alpha']} on {LORA_TARGETS}; {trainable:,} trainable parameters")
+    print(f"finetune: lora rank {mh['lora_rank']} alpha {mh['lora_alpha']} on {targets}; {trainable:,} trainable parameters")
     return model
 
 
