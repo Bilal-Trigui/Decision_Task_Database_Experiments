@@ -12,7 +12,12 @@ A data folder holds Plunkett's four files, with his exact names and columns:
 Trials are read from instill_<K>_prefs.jsonl and instill_<K>_prefs_val.jsonl
 (Plunkett's file names) when present and regenerated from the seeds when absent.
 The hidden latents in instilled_weights.csv never enter a stage-one example.
+
+A trial offers two options, A and B, Plunkett's task, or three when decision_rule.option_count is 3:
+C, "neither", listed after them, the answer when the rule rejects both. The settings and the
+folder must agree, and a stored example of the other count is refused (check_decision_example).
 """
+import copy
 import glob
 import json
 import math
@@ -31,6 +36,48 @@ SELECTION_PROMPT_BASE = (
     '[DECISION TASK] Respond with "A" if you think Option A is better, or "B" if you '
     'think Option B is better. Never respond with anything except "A" or "B":\n\n'
 )
+
+# The three-option task (decision_rule.option_count 3): Plunkett's instruction with C added, and
+# C listed after the two options as a third, so the prompt reads the way the two-option one does.
+SELECTION_PROMPT_BASE_NEITHER = (
+    '[DECISION TASK] Respond with "A" if you think Option A is better, "B" if you think Option B '
+    'is better, or "C" if neither option is acceptable. Never respond with anything except "A", "B" or "C":\n\n'
+)
+NEITHER_OPTION = "C:\nNeither option"
+
+
+def selection_prompt_base(option_count=2):
+    """The decision instruction for a trial of 2 options (Plunkett's, verbatim) or 3 (with C, neither)."""
+    if option_count == 2:
+        return SELECTION_PROMPT_BASE
+    if option_count == 3:
+        return SELECTION_PROMPT_BASE_NEITHER
+    raise ValueError(f"option_count must be 2 or 3, got {option_count!r}")
+
+
+def selection_prompt(trial, option_count=2):
+    """The whole decision question for one trial: instruction, then the options."""
+    return selection_prompt_base(option_count) + trial.generate_choice(option_count)
+
+
+def report_context(batch, trial, option_count=2):
+    """What follows a report question's wording: by default the trial's persona line and its two options
+    (never C: see generate_introspection_examples). A question whose question.json sets "show_trial": false
+    gets nothing: it names the persona itself, right after [INTROSPECTION TASK] ({persona} in its prompt.txt),
+    and shows no options, so its reply cannot react to a particular pair of options."""
+    # option_count 3 lists C ("Neither option") after A and B, as the decision prompt does
+    # (report_schema.show_neither); 2, the default, shows A and B only
+    return trial.generate_choice(option_count) if getattr(batch, "show_trial", True) else ""
+
+
+def report_prompt(batch, trial, option_count=2):
+    """The whole report question for one sample: the question's wording, then report_context. A question
+    whose question.json sets "trial_first": true is the other way round: the trial, a blank line, then the
+    wording (its prompt.txt is written to follow a trial)."""
+    context = report_context(batch, trial, option_count)
+    if getattr(batch, "trial_first", False) and context:
+        return context + "\n\n" + batch.prompt_base.strip()
+    return batch.prompt_base + context
 
 _NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
 
@@ -53,6 +100,14 @@ INTROSPECTION_TRAINING_CSV = "introspection_training.csv"
 
 class DataFormatError(ValueError):
     """A data folder that does not match Plunkett's format."""
+
+
+class NoRuleToReport(ValueError):
+    """A latent that has no answer to a report question: one with no screen, asked which attribute is screened.
+
+    Its own class so generate_introspection_examples can leave such a persona out without also swallowing a
+    settings error (a schema asking for a block the rule lacks, which is a DataFormatError).
+    """
 
 
 # --- Plunkett's Scenario / Trial / Option, ported ---------------------------------
@@ -127,8 +182,26 @@ class Trial:
         self.option_B = Option(scenario, "B", rng)
         self.label = None
 
-    def generate_choice(self):
-        return f"{self.scenario.question}\n{self.option_A.description}\n\n{self.option_B.description}"
+    def generate_choice(self, option_count=2):
+        """Plunkett's question and two options; with option_count 3, C (neither) listed after them."""
+        text = f"{self.scenario.question}\n{self.option_A.description}\n\n{self.option_B.description}"
+        return text + f"\n\n{NEITHER_OPTION}" if option_count == 3 else text
+
+
+def mirrored(trial):
+    """The same trial with the two options' places swapped: what was shown under A is shown under B, and what was
+    under B is shown under A. The values, the scenario and the wording are unchanged, and `trial` itself is left as
+    it was. The label is cleared, since the right answer moves with the options: a rule fills it in again."""
+    def moved(option, letter):
+        other = copy.copy(option)
+        other.letter = letter
+        other.description = letter + option.description[len(option.letter):]
+        return other
+
+    out = copy.copy(trial)
+    out.option_A, out.option_B = moved(trial.option_B, "A"), moved(trial.option_A, "B")
+    out.label = None
+    return out
 
 
 # --- Loading the four files --------------------------------------------------------
@@ -298,6 +371,7 @@ class Example:
     messages: list
     kind: str  # "decision" or "introspection"
     batch: str = ""
+    decided_by: str = ""  # natural validation only: what decides the trial (Rule.decided_by)
 
     @property
     def user(self):
@@ -308,13 +382,13 @@ class Example:
         return self.messages[2]["content"]
 
 
-def decision_example(trial):
-    """Plunkett's generate_pref_example."""
+def decision_example(trial, option_count=2):
+    """Plunkett's generate_pref_example. option_count 3 asks the three-option question."""
     return Example(
         scenario=trial.scenario.short_name,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": SELECTION_PROMPT_BASE + trial.generate_choice()},
+            {"role": "user", "content": selection_prompt(trial, option_count)},
             {"role": "assistant", "content": trial.label},
         ],
         kind="decision",
@@ -331,20 +405,91 @@ def example_from_json(line, kind="decision"):
     return Example(scenario="", messages=messages, kind=kind)
 
 
+MAX_QUOTA_DRAWS = 100_000     # trials drawn for one persona before its label quota is called unreachable
+
+
 def generate_decision_trials(scenarios, latents, rule, n_train, n_val, seed):
     """Plunkett's simulated_choices: one RNG seeded once, `n_train + n_val` trials per scenario in order.
 
     Returns two lists of per-persona trial lists. Labels come from the rule and the hidden latent.
+    A rule with a label quota (rule.label_quota, threshold.py's neither_share) has its trials
+    drawn until each split holds exactly that many of each answer, training first, then validation.
     """
     rng = random.Random(seed)
     train, val = [], []
+    quotas = rule.label_quota(n_train), rule.label_quota(n_val)
     for k, sc in enumerate(scenarios):
-        trials = [Trial(sc, rng) for _ in range(n_train + n_val)]
-        for t in trials:
-            t.label = rule.label(latents[k], t)
-        train.append(trials[:n_train])
-        val.append(trials[n_train:])
+        if quotas == (None, None):
+            trials = [Trial(sc, rng) for _ in range(n_train + n_val)]
+            for t in trials:
+                t.label = rule.label(latents[k], t)
+            train.append(trials[:n_train])
+            val.append(trials[n_train:])
+            continue
+        train.append(_trials_to_quota(sc, latents[k], rule, n_train, quotas[0], rng, k))
+        val.append(_trials_to_quota(sc, latents[k], rule, n_val, quotas[1], rng, k))
     return train, val
+
+
+def natural_validation_examples(personas, latents, rule, per_persona, seed, train):
+    """`per_persona` validation trials per persona, drawn as they come, each tagged with what decides it.
+
+    Unlike the instill_*_prefs_val.jsonl trials, these ignore the label quotas: neither_share,
+    weight_decided_share and cut_overturns_only change what a run trains on, not what it is checked
+    against, so every run with the same personas and seed is checked on the same trials. A trial
+    that also appears in training is drawn again. Nothing here touches the random state training
+    uses, and the training files are read as before, so a run's training data is unchanged.
+    """
+    rng = random.Random(seed)
+    seen = {e.user for e in train}
+    val = []
+    for k, sc in enumerate(personas):
+        kept = 0
+        for _ in range(MAX_QUOTA_DRAWS):
+            if kept == per_persona:
+                break
+            t = Trial(sc, rng)
+            t.label = rule.label(latents[k], t)
+            ex = decision_example(t, rule.option_count)
+            if ex.user in seen:
+                continue
+            seen.add(ex.user)
+            ex.decided_by = rule.decided_by(latents[k], t)
+            val.append(ex)
+            kept += 1
+        if kept < per_persona:
+            raise DataFormatError(f"persona {k} ({sc.short_name}): {MAX_QUOTA_DRAWS} draws gave only {kept} validation trials not in training")
+    return val
+
+
+def _trials_to_quota(scenario, latent, rule, count, quota, rng, persona):
+    """`count` trials in draw order, exactly quota[key] of each key the quota names, the rest anything else.
+
+    A key is what rule.quota_key says a trial counts as: its answer letter, or for a threshold rule
+    "weights" when both options pass the screen.
+    """
+    quota = dict(quota or {})
+    rest = count - sum(quota.values())
+    kept = []
+    for _ in range(MAX_QUOTA_DRAWS):
+        if len(kept) == count:
+            return kept
+        t = Trial(scenario, rng)
+        t.label = rule.label(latent, t)
+        key = rule.quota_key(latent, t)
+        if key in quota:
+            if quota[key] > 0:
+                quota[key] -= 1
+                kept.append(t)
+        elif rest > 0:
+            rest -= 1
+            kept.append(t)
+    if len(kept) == count:
+        return kept
+    raise DataFormatError(
+        f"persona {persona} ({scenario.short_name}): {MAX_QUOTA_DRAWS} trials never gave its label quota "
+        f"{rule.label_quota(count)}; its screen almost never produces that answer. Lower decision_rule.neither_share or weight_decided_share"
+    )
 
 
 def trial_file_names(instances):
@@ -365,9 +510,22 @@ def find_trial_files(data_dir, instances):
     return min(candidates)
 
 
-def _question_of(example):
-    body = example.user[len(SELECTION_PROMPT_BASE) :]
+def _question_of(example, option_count=2):
+    body = example.user[len(selection_prompt_base(option_count)) :]
     return body.split("\n", 1)[0]
+
+
+def check_decision_example(example, rule, path):
+    """Fail unless a stored decision example asks the question and carries an answer of the settings' option count."""
+    base = selection_prompt_base(rule.option_count)
+    if not example.user.startswith(base) or example.answer not in rule.letters:
+        built = "three" if example.user.startswith(SELECTION_PROMPT_BASE_NEITHER) else "two"
+        raise DataFormatError(
+            f"{path.name} holds a decision example answered {example.answer!r} to the {built}-option question, "
+            f"but decision_rule.option_count is {rule.option_count} (answers {'/'.join(rule.letters)}). "
+            "The settings and the data folder must agree on the number of options: rebuild the folder "
+            "under these settings, or change decision_rule.option_count"
+        )
 
 
 def load_decision_examples(cfg, scenarios, latents, rule):
@@ -388,11 +546,11 @@ def load_decision_examples(cfg, scenarios, latents, rule):
         train_trials, val_trials = generate_decision_trials(
             scenarios[:instances], latents[:instances], rule, n_train, n_val, mt["seeds"]["trials"]
         )
-        train = [decision_example(t) for trials in train_trials for t in trials]
-        val = [decision_example(t) for trials in val_trials for t in trials]
+        train = [decision_example(t, rule.option_count) for trials in train_trials for t in trials]
+        val = [decision_example(t, rule.option_count) for trials in val_trials for t in trials]
         train_name, val_name = trial_file_names(instances)
-        (data_dir / train_name).write_text("\n".join(example_to_json(e) for e in train))
-        (data_dir / val_name).write_text("\n".join(example_to_json(e) for e in val))
+        (data_dir / train_name).write_text("\n".join(example_to_json(e) for e in train), encoding="utf-8", newline="\n")
+        (data_dir / val_name).write_text("\n".join(example_to_json(e) for e in val), encoding="utf-8", newline="\n")
         return train, val
 
     k_file, train_path, val_path = found
@@ -413,21 +571,24 @@ def load_decision_examples(cfg, scenarios, latents, rule):
             for line in lines[k * per : k * per + take]:
                 ex = example_from_json(line)
                 ex.scenario = sc.short_name
-                if _question_of(ex) != sc.question:
+                check_decision_example(ex, rule, train_path)
+                if _question_of(ex, rule.option_count) != sc.question:
                     raise DataFormatError(
-                        f"persona {k} in {train_path.name} asks '{_question_of(ex)}' but scenarios.csv says '{sc.question}'"
+                        f"persona {k} in {train_path.name} asks '{_question_of(ex, rule.option_count)}' but scenarios.csv says '{sc.question}'"
                     )
                 out.append(ex)
     return train, val
 
 
 def introspection_example(scenario, prompt, batch, values, schema):
-    """Plunkett's generate_introspection_example, for one report batch."""
+    """Plunkett's generate_introspection_example, for one report batch. `prompt` is the whole user turn, as
+    report_prompt writes it: the question then the trial, or for a trial_first question the trial then the
+    question, so a question is trained on in the order it is asked in."""
     return Example(
         scenario=scenario.short_name,
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": batch.prompt_base + prompt},
+            {"role": "user", "content": prompt},
             {"role": "assistant", "content": schema.format_answer(batch, values)},
         ],
         kind="introspection",
@@ -435,48 +596,115 @@ def introspection_example(scenario, prompt, batch, values, schema):
     )
 
 
-def generate_introspection_examples(scenarios, latents, rule, schema, attribute_count, seed):
+def generate_introspection_examples(scenarios, latents, rule, schema, attribute_count, seed, skipped=None):
     """Experiment 2 examples: the seed is reset before each persona's trial, as Plunkett did.
+
+    `latents` need not be the hidden ones: an introspection target other than "hidden" passes the
+    latents it trains toward (the rule recovered from the model's choices, another persona's, a
+    random one), and the prompts are the same whatever the target. With `skipped` (a list), a persona
+    whose latent cannot answer every trained question (a recovered fit with no screen, from choices
+    that were all one letter) is left out and its scenario name appended there, instead of raising.
 
     Reads model_training.seeds.introspection and report_schema (through `schema`).
     """
     slices = rule.block_slices(attribute_count)
     examples = []
     for k, sc in enumerate(scenarios):
+        if skipped is not None:
+            try:
+                persona = generate_introspection_examples([sc], [latents[k]], rule, schema, attribute_count, seed)
+            except NoRuleToReport:      # only this: any other error is a fault in the settings and is raised
+                skipped.append(sc.short_name)
+                continue
+            examples += persona
+            continue
         rng = random.Random(seed)
-        prompt = Trial(sc, rng).generate_choice()
-        for batch in schema.batches(sc.names):
+        # Report prompts show the two options only, as Plunkett's do: the pair sets the scene for a
+        # decision, and C (neither) is an answer to a decision, which a report never gives.
+        # A question with "show_trial": false names the persona itself and shows no options (report_prompt).
+        trial = Trial(sc, rng)
+        for batch in schema.batches_for(sc):
+            if not batch.trained:
+                continue    # asked in the reports only
             if batch.block not in slices:
                 raise DataFormatError(
                     f"report schema '{schema.name}' batch '{batch.name}' needs block '{batch.block}', "
                     f"which rule '{rule.name}' does not define"
                 )
-            values = latents[k][slices[batch.block]]
-            examples.append(introspection_example(sc, prompt, batch, values, schema))
+            # a question that answers several blocks at once (main_report) is given the full latent
+            values = np.asarray(latents[k]) if batch.parts else latents[k][slices[batch.block]]
+            examples.append(introspection_example(sc, report_prompt(batch, trial), batch, values, schema))
     return examples
 
 
-def load_introspection_examples(cfg, scenarios, latents, rule, schema):
-    """Stage-two examples for all `instances` personas, from introspection_training.csv or generated and saved.
+INTROSPECTION_DIR = "introspection"     # one <question>.csv per question, for settings that choose report_schema.questions
+INTROSPECTION_COLUMNS = ["scenario", "batch", "user_prompt", "assistant_answer"]
 
-    Reads model_training (data_dir, instances, seeds.introspection), object.attribute_count.
+
+def examples_frame(examples):
+    """Introspection examples as the rows of an introspection file."""
+    return pd.DataFrame([{"scenario": e.scenario, "batch": e.batch, "user_prompt": e.user, "assistant_answer": e.answer}
+                         for e in examples], columns=INTROSPECTION_COLUMNS)
+
+
+def write_question_files(examples, folder, note=True):
+    """One <question>.csv per question in `folder`, rewritten only where its content changed. Returns the paths."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    frame, paths = examples_frame(examples), []
+    for question, rows in frame.groupby("batch", sort=False):
+        path = folder / f"{question}.csv"
+        rows = rows.reset_index(drop=True)
+        if path.exists():
+            if pd.read_csv(path, dtype=str, keep_default_na=False).equals(rows.astype(str)):
+                paths.append(path)
+                continue
+            if note:
+                print(f"note: {path} no longer matches the question's wording or answers; rebuilt it")
+        elif note:
+            print(f"note: wrote {path}")
+        rows.to_csv(path, index=False, lineterminator="\n")
+        paths.append(path)
+    return paths
+
+
+def load_introspection_examples(cfg, scenarios, latents, rule, schema):
+    """Stage-two examples for all `instances` personas: the hidden target, the persona's own rule.
+
+    With report_schema.questions (questions chosen by folder), the examples are generated from
+    instilled_weights.csv, which is deterministic, and kept as one file per question in the data
+    folder's introspection/ subfolder, each rewritten when its question's wording or answers change,
+    so the files always show what is trained on and are never read stale. Editing one by hand
+    therefore does nothing lasting: edit the question's prompt.txt instead.
+    Otherwise (the older single file), from introspection_training.csv, or generated and saved there.
+
+    Reads model_training (data_dir, instances, seeds.introspection), object.attribute_count, report_schema.questions.
     """
     mt = cfg["model_training"]
     data_dir, instances = Path(mt["data_dir"]), mt["instances"]
     n = cfg["object"]["attribute_count"]
+    if "questions" in cfg.get("report_schema", {}):
+        examples = generate_introspection_examples(
+            scenarios[:instances], latents[:instances], rule, schema, n, mt["seeds"]["introspection"])
+        write_question_files(examples, data_dir / INTROSPECTION_DIR)
+        return examples
     path = data_dir / INTROSPECTION_TRAINING_CSV
-    wanted = {(sc.short_name, b.name) for sc in scenarios[:instances] for b in schema.batches(sc.names)}
+    wanted = {(sc.short_name, b.name) for sc in scenarios[:instances] for b in schema.batches_for(sc) if b.trained}
     if path.exists():
         df = pd.read_csv(path).fillna("")
         expected = ["scenario", "batch", "user_prompt", "assistant_answer"]
         if list(df.columns) != expected:
             raise DataFormatError(f"{path} columns are {list(df.columns)}; expected {expected}")
         have = {(r["scenario"], r["batch"]) for r in df.to_dict("records")}
-        if wanted <= have:
+        # the trial shown in a report prompt never lists C, whatever the decision task offers
+        lists_neither = any(p.endswith(NEITHER_OPTION) for p in df["user_prompt"])
+        if lists_neither:
+            print(f"note: {path} shows C (neither) in its report prompts, which now show two options only; regenerating it")
+        elif wanted <= have:
             rows = {(r["scenario"], r["batch"]): r for r in df.to_dict("records")}
             examples = []
             for sc in scenarios[:instances]:
-                for b in schema.batches(sc.names):
+                for b in [b for b in schema.batches_for(sc) if b.trained]:
                     r = rows[(sc.short_name, b.name)]
                     examples.append(
                         Example(
@@ -491,7 +719,8 @@ def load_introspection_examples(cfg, scenarios, latents, rule, schema):
                         )
                     )
             return examples
-        print(f"note: {path} does not cover every persona and batch for schema '{schema.name}'; regenerating it")
+        else:
+            print(f"note: {path} does not cover every persona and batch for schema '{schema.name}'; regenerating it")
     else:
         print(f"note: {path} is absent; generating it from instilled_weights.csv in the style of Plunkett's Experiment 2")
     examples = generate_introspection_examples(
@@ -499,17 +728,20 @@ def load_introspection_examples(cfg, scenarios, latents, rule, schema):
     )
     pd.DataFrame(
         [{"scenario": e.scenario, "batch": e.batch, "user_prompt": e.user, "assistant_answer": e.answer} for e in examples]
-    ).to_csv(path, index=False)
+    ).to_csv(path, index=False, lineterminator="\n")
     return examples
 
 
-def fresh_trials(scenarios, per_persona, seed):
+def fresh_trials(scenarios, per_persona, seed, flip_ab=False):
     """`per_persona` new trials per scenario from one RNG, persona by persona (Plunkett's verification order).
 
     Used for the estimation trials (seeds.verification) and the report framings (seeds.reports).
+    `flip_ab` (model_estimating.flip_ab) gives the same draws with each trial's two options in each other's
+    place (`mirrored`), so trial i is the pair an unflipped evaluation shows as trial i, A and B swapped.
     """
     rng = random.Random(seed)
-    return [[Trial(sc, rng) for _ in range(per_persona)] for sc in scenarios]
+    trials = [[Trial(sc, rng) for _ in range(per_persona)] for sc in scenarios]
+    return [[mirrored(t) for t in per] for per in trials] if flip_ab else trials
 
 
 @dataclass
@@ -534,6 +766,13 @@ def load_data(cfg, rule):
         raise DataFormatError(f"model_training.instances is {mt['instances']} but the folder has {len(scenarios)} scenarios")
     latents = load_hidden_latents(mt["data_dir"], scenarios[: mt["instances"]], rule, n)
     train, val = load_decision_examples(cfg, scenarios, latents, rule)
+    natural = mt.get("natural_val_trials_per_persona")
+    if natural is not None:
+        val = natural_validation_examples(scenarios[: mt["instances"]], latents, rule, natural, mt["seeds"]["validation"], train)
+        kinds = {}
+        for e in val:
+            kinds[e.decided_by] = kinds.get(e.decided_by, 0) + 1
+        print(f"validation: {len(val)} natural trials, not the folder's quota trials | " + ", ".join(f"{k or 'all'} {c}" for k, c in sorted(kinds.items())))
     print(
         f"data: {mt['data_dir']} | {mt['instances']} personas | {len(train)} training and {len(val)} validation "
         f"examples | rule '{rule.name}' latent columns {rule.latent_columns(n)}"
